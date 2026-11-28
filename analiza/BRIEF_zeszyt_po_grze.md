@@ -101,6 +101,12 @@ Brief do nowej sesji. Kontynuacja szukań układów ZESZYTU T50, w których zami
     20× (w.20,22,23,29); 5 kroków: 14 układów 15×; 6 kroków: 24 układy 12×; 7: 48 układów 8×; 8: brak. Grupa 14 (p. 14) + układy z rozegranymi wierszami
     (`rozszerz <14> --tylko-rozegrane`): 18 układów 13×, 25 — 12×, 30 — 8×, nigdy wszystkie puste.
 
+16. **T60 xx1, strona 442** (28.11, kody do Nr 13 235; w.1–5 = 000 000 300 100 **301** → xx1 tylko na w.5; w.6 = Nr 13 236 w grze → `--pomin 5,6`):
+    `zestawy --t60 --cel xx1 --karta 442 --min 60 --pomin 5,6 --wierszy 8 --grupa`: 12 układów naraz 20× (w.8,11,14,15,17,18,20,21 = Nr 13 238 · 13 241 ·
+    13 244 · 13 245 · 13 247 · 13 248 · 13 250 · 13 251), 21 — 16× (w.7,8,11,14,15,18,20,29), 28 — 12× (w.7,11,14,17,21,23,28,30, wygrana najpóźniej k3),
+    38 — 8×. + układy z rozegranymi w.1–4 (`rozszerz … --tylko-rozegrane --pomin 6`): grupa 12 → 14 układów 16×, 17 — 12×; grupa 21 → 28 układów 14×.
+    U grupy 12: wszystkie 8 wierszy puste w historii 10% stron (teoria 6,8%); przy 10–11 z 12 naraz 3× wszystkie trigger.
+
 ## Otwarte (następna sesja)
 
 - Wynik tabel z p. 9 (karta 277 P, strony 441 / 442 T60).

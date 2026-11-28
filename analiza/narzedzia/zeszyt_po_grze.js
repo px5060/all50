@@ -21,7 +21,7 @@
 //        same układy z już rozegranym wierszem (np. w.1) po grze: K wierszy do gry, największa grupa naraz ≥ T× i nigdy wszystkie K wierszy puste
 //   node analiza/narzedzia/zeszyt_po_grze.js rozszerz <układy> --najw [--kroki K] — to samo, ale tylko z podanych układów (np. po trafieniu bez tych z trafionym wierszem)
 //   node analiza/narzedzia/zeszyt_po_grze.js progresja [--kroki 5]                    sprawdzenie progresji 8·8·16·32·… na środek (od trafienia / sztywno w połówkach)
-//   opcje wspólne: --stan ../px5060/kody/stan.json · --dopisz 010,000 (kody spoza telefonu, tylko do liczenia) · --t60 [--cel x1x|xx1] = ZESZYT T60 (strony po 30 wierszy, układy 3 wierszy, po 1 pustej stronie)
+//   opcje wspólne: --stan ../px5060/kody/stan.json · --dopisz 010,000 (kody spoza telefonu, tylko do liczenia) · --pomin 5,6 (bez układów z tymi wierszami) · --t60 [--cel x1x|xx1] = ZESZYT T60 (strony po 30 wierszy, układy 3 wierszy, po 1 pustej stronie)
 'use strict';
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const A = process.argv.slice(2), tryb = A[0], opt = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : A[i + 1]; }, flaga = k => A.includes('--' + k);
@@ -34,7 +34,8 @@ if (opt('dopisz')) for (const x of opt('dopisz').split(',')) if (/^\d{3}$/.test(
 const n = c.length, B = E.buildBook(n + 60), POZ = CEL === 'xx1' ? 2 : 1, ST = [8, 8, 16, 32, 64, 128, 256, 512, 1024, 2048], KURS = 3;
 const kw = row => [...row.pre, ...(row.nr ? [row.nr] : []), ...row.dop], hitK = x => c[x - 1][POZ] === '1';
 const norm = x => String(x).toUpperCase().replace(/STR\.?|\s/g, ''), pol = (k, p) => T60 ? `str. ${k}` : `${k} ${p ? 'P' : 'L'}`, pct = (a, b) => b ? `${a}/${b} (${(100 * a / b).toFixed(1)}%)` : '—';
-const trojki = (od, do_) => { const T = []; for (let a = od; a <= do_; a++) for (let b = a + 1; b <= do_; b++) for (let e = b + 1; e <= do_; e++) T.push([a, b, e]); return T; };
+const POM = String(opt('pomin', '')).split(',').filter(Boolean).map(Number);   // --pomin 5,6: bez układów z tymi wierszami (np. wiersz właśnie grany)
+const trojki = (od, do_) => { const T = []; for (let a = od; a <= do_; a++) for (let b = a + 1; b <= do_; b++) for (let e = b + 1; e <= do_; e++) if (![a, b, e].some(r => POM.includes(r))) T.push([a, b, e]); return T; };
 // przebieg modelu: H = połówki {k, p, gra (w grze), pierwsza (pierwsza próba po grze), poLost (… po LOST-cie), hit (wiersz trafienia), krok};
 // teraz = połówka w toku {k, p, r (pierwszy nierozegrany wiersz), rozeg, pierwsza, poLost}
 function przebieg(w, L) {
@@ -85,7 +86,7 @@ if (tryb === 'ranking' || tryb === 'teraz') {
   if (!M.length) { console.log('podaj układy, np. razem 11.12.27 6.21.27'); process.exit(1); }
   const T0 = M[0].teraz, R9 = [...new Set(M.flatMap(R => R.w))].sort((a, b) => a - b);
   console.log(`zestaw ${M.length} układów · wspólne wiersze ${R9.join(', ')} · teraz: ${M.map(R => `${R.w.join('·')} ${stanT(R)}`).join(' | ')}`);
-  if (T0) { let s = 0; console.log(`progresja na środek po wierszach (karta ${pol(T0.k, T0.p)}; stawki ${ST.slice(0, R9.length).join('·')}, kurs ${KURS}):`);
+  if (T0) { let s = 0; console.log(`progresja na cel (${CEL}) po wierszach (karta ${pol(T0.k, T0.p)}; stawki ${ST.slice(0, R9.length).join('·')}, kurs ${KURS}):`);
     R9.forEach((r, i) => { s += ST[i]; console.log(`  ${i + 1}. ${nrWierszy(T0.k, T0.p, [r])} · stawka ${ST[i]} · razem ${s} · przy trafieniu ${KURS * ST[i] - s >= 0 ? '+' : ''}${KURS * ST[i] - s} · zamyka: ${M.filter(R => R.w.includes(r)).map(R => R.w.join('·')).join(', ')}`); }); }
   const S = M.map(R => new Map(R.H.map(h => [`${h.k}.${h.p}`, h]))), K = [...S[0].keys()].filter(k => S.every(m => m.has(k)));
   const wsz = K.filter(k => S.every(m => m.get(k).pierwsza));
@@ -94,7 +95,7 @@ if (tryb === 'ranking' || tryb === 'teraz') {
     console.log(`  karta ${pol(kk, pp)}: trafienie ${S.filter(m => m.get(k).hit).length}/${M.length} · progresja wygrałaby na kroku ${i + 1} (w.${R9[i]})`); }
   const puste = K.filter(k => { const [kk, pp] = k.split('.').map(Number), rows = B.cards[kk].parts[pp]; return R9.every(r => kw(rows[r - 1]).every(x => !hitK(x))); });
   const idx = puste.map(k => K.indexOf(k)), gaps = idx.slice(1).map((x, i) => x - idx[i]);
-  console.log(`wszystkie ${R9.length} wierszy bez środka: ${pct(puste.length, K.length)} (teoria ${(100 * (1 - pFreq) ** R9.length).toFixed(1)}%) · ostatnio: ${puste.length ? pol(...puste[puste.length - 1].split('.').map(Number)) : '—'}, ${idx.length ? K.length - 1 - idx[idx.length - 1] : '—'} połówek temu · odstęp średnio ${gaps.length ? (gaps.reduce((a, b) => a + b, 0) / gaps.length).toFixed(1) : '—'}, najdłuższy ${gaps.length ? Math.max(...gaps) : '—'}, najkrótszy ${gaps.length ? Math.min(...gaps) : '—'}`);
+  console.log(`wszystkie ${R9.length} wierszy bez celu (${CEL}): ${pct(puste.length, K.length)} (teoria ${(100 * (1 - pFreq) ** R9.length).toFixed(1)}%) · ostatnio: ${puste.length ? pol(...puste[puste.length - 1].split('.').map(Number)) : '—'}, ${idx.length ? K.length - 1 - idx[idx.length - 1] : '—'} połówek temu · odstęp średnio ${gaps.length ? (gaps.reduce((a, b) => a + b, 0) / gaps.length).toFixed(1) : '—'}, najdłuższy ${gaps.length ? Math.max(...gaps) : '—'}, najkrótszy ${gaps.length ? Math.min(...gaps) : '—'}`);
   for (const prog of [M.length - 2, M.length - 1].filter(x => x >= 2)) { const Kp = K.filter(k => S.filter(m => m.get(k).pierwsza).length >= prog);
     console.log(`co najmniej ${prog} z ${M.length} naraz na pierwszej próbie: ${Kp.length} razy · wszystkie z nich trigger: ${Kp.filter(k => S.filter(m => m.get(k).pierwsza).every(m => !m.get(k).hit)).length}`); }
 } else if (tryb === 'zestawy') {
