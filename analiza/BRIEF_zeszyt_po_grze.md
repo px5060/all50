@@ -111,6 +111,10 @@ Brief do nowej sesji. Kontynuacja szukań układów ZESZYTU T50, w których zami
     7 wierszy 18,20,21,23,24,28,29 (Nr 13 248 · 13 250 · 13 251 · 13 253 · 13 254 · 13 258 · 13 259): 14 układów naraz 16×, + 4·18·20/21/23/28/29 → 19 układów 15×,
     + 4·18·24 → 20 układów 14×, nigdy wszystkie puste; 6 wierszy 18,20,23,24,28,29: 8 układów 21×. Same układy z rozegranymi wierszami: brak grupy ≥ 10×.
 
+18. **T50 x1x, karta 278 L** (29.11, kody do Nr 15 632; w.1–4 bez środka): `zestawy --karta 278L --wierszy 7|8 --grupa` + `rozszerz … --tylko-rozegrane`.
+    7 wierszy 6,15,18,19,23,24,27 (Nr 15 634 · 15 643 · 15 646 · 15 647 · 15 651 · 15 652 · 15 655): 13 układów (wszystkie z w.15) naraz 25×, + 4·15·23, 4·15·24
+    → 15 układów 21×, 19 — 19×; nigdy wszystkie puste (w historii wszystkie 7 puste 10,1% połówek). 8 wierszy (+ w.13): 17 układów 20×, 24 — 15×.
+
 ## Otwarte (następna sesja)
 
 - Wynik tabel z p. 9 (karta 277 P, strony 441 / 442 T60).
