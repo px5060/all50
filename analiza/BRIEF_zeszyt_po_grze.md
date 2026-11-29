@@ -107,6 +107,10 @@ Brief do nowej sesji. Kontynuacja szukań układów ZESZYTU T50, w których zami
     38 — 8×. + układy z rozegranymi w.1–4 (`rozszerz … --tylko-rozegrane --pomin 6`): grupa 12 → 14 układów 16×, 17 — 12×; grupa 21 → 28 układów 14×.
     U grupy 12: wszystkie 8 wierszy puste w historii 10% stron (teoria 6,8%); przy 10–11 z 12 naraz 3× wszystkie trigger.
 
+17. **T60 xx1 str. 442 dalej** (29.11, kody do Nr 13 247): xx1 na w.7 (101), 12, **15** (101 → ciąg z p. 16 zamknął się na k4), 17. Reszta strony w.18–30:
+    7 wierszy 18,20,21,23,24,28,29 (Nr 13 248 · 13 250 · 13 251 · 13 253 · 13 254 · 13 258 · 13 259): 14 układów naraz 16×, + 4·18·20/21/23/28/29 → 19 układów 15×,
+    + 4·18·24 → 20 układów 14×, nigdy wszystkie puste; 6 wierszy 18,20,23,24,28,29: 8 układów 21×. Same układy z rozegranymi wierszami: brak grupy ≥ 10×.
+
 ## Otwarte (następna sesja)
 
 - Wynik tabel z p. 9 (karta 277 P, strony 441 / 442 T60).
