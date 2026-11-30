@@ -118,6 +118,8 @@ Brief do nowej sesji. Kontynuacja szukań układów ZESZYTU T50, w których zami
 19. **T60 xx1, strona 443** (30.11, kody do Nr 13 267 + w.8 bez xx1 od użytkownika; xx1 tylko na w.2). Str. 442: ciąg z p. 17 wygrał na k5 (w.24 = 101).
     7 wierszy 12,19,20,23,25,28,29: 12 układów (wszystkie z w.23) naraz 20×, + 4·12·23, 4·23·25, 4·23·29 → 15 układów 18×; nigdy wszystkie puste
     (wszystkie 7 puste w historii 10,4% stron). 8 wierszy 10,11,14,17,19,20,23,29: 13 układów 15×. Same układy z rozegranymi w.5–8: 6 wierszy 18 układów 15×.
+    8 kroków z większą liczbą układów (`rozszerz --kroki 8 --wszystkie`: całe + z rozegranymi): 33 układy 10× (w.12,17,19,20,23,25,27,28),
+    20 układów 13× (w.10,11,14,17,19,20,23,29) → + 5 z w.4 = 25 układów 10×; 20 układów 12× (w.17,19,20,23,25,27,28,29). Więcej układów = rzadziej razem.
 
 ## Otwarte (następna sesja)
 

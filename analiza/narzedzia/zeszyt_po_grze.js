@@ -19,6 +19,7 @@
 //        --tylko-rozegrane: dokłada tylko układy z już rozegranymi wierszami
 //   node analiza/narzedzia/zeszyt_po_grze.js rozszerz --kroki 7 [--progi 5,8,10,12,15,20]
 //        same układy z już rozegranym wierszem (np. w.1) po grze: K wierszy do gry, największa grupa naraz ≥ T× i nigdy wszystkie K wierszy puste
+//        --wszystkie: razem układy z rozegranymi wierszami i całe (wszystkie wiersze jeszcze do gry)
 //   node analiza/narzedzia/zeszyt_po_grze.js rozszerz <układy> --najw [--kroki K] — to samo, ale tylko z podanych układów (np. po trafieniu bez tych z trafionym wierszem)
 //   node analiza/narzedzia/zeszyt_po_grze.js progresja [--kroki 5]                    sprawdzenie progresji 8·8·16·32·… na środek (od trafienia / sztywno w połówkach)
 //   opcje wspólne: --stan ../px5060/kody/stan.json · --dopisz 010,000 (kody spoza telefonu, tylko do liczenia) · --pomin 5,6 (bez układów z tymi wierszami) · --t60 [--cel x1x|xx1] = ZESZYT T60 (strony po 30 wierszy, układy 3 wierszy, po 1 pustej stronie)
@@ -184,10 +185,10 @@ if (tryb === 'ranking' || tryb === 'teraz') {
     const F = new Uint8Array(NH); for (const h of R.H) if (h.pierwsza) F[HI.get(`${h.k}.${h.p}`)] = 1; all.set(w.join('.'), { R, S, F, T, m: w.reduce((a, r) => a | 1 << r, 0) }); }
   if (opt('kroki') || flaga('najw')) {   // --najw: tylko podane układy (np. po trafieniu odrzucone te z trafionym wierszem); --kroki K: tylko układy z już rozegranymi wierszami (np. w.1); K wierszy do gry, największa grupa naraz ≥ T× i nigdy wszystkie K puste
     const G0n = G0.map(w => all.get(w.join('.'))).filter(Boolean), K0 = +opt('kroki') || 0, progi = opt('progi', '5,8,10,12,15,20').split(',').map(Number), rowsOf = m => { const r = []; for (let i = 1; i <= WIERSZY; i++) if (m >> i & 1) r.push(i); return r; };
-    const k0 = G0n[0] || [...all.values()].find(x => x.T.rozeg.length), [tk, tp] = k0 ? [k0.T.k, k0.T.p] : [0, 0], rows = B.cards[tk].parts[tp];
+    const k0 = G0n[0] || [...all.values()].find(x => x.T.rozeg.length) || [...all.values()].sort((a, b) => a.T.k - b.T.k || a.T.p - b.T.p)[0], [tk, tp] = k0 ? [k0.T.k, k0.T.p] : [0, 0], rows = B.cards[tk].parts[tp];
     let plM = 0; for (let r = 1; r <= rows.length; r++) if (rows[r - 1].nr && kw(rows[r - 1]).every(x => x <= n)) plM |= 1 << r;
     if (G0.length && G0n.length < G0.length) console.log(`nie na pierwszej próbie po grze (pomijam): ${G0.filter(w => !all.get(w.join('.'))).map(w => w.join('·')).join(', ')}`);
-    const C2 = G0n.length ? G0n.filter(x => x.T.k === tk && x.T.p === tp && (x.m & ~plM)) : [...all.values()].filter(x => x.T.k === tk && x.T.p === tp && x.S.t >= min && (x.m & plM) && (x.m & ~plM)), fr = {};
+    const C2 = G0n.length ? G0n.filter(x => x.T.k === tk && x.T.p === tp && (x.m & ~plM)) : [...all.values()].filter(x => x.T.k === tk && x.T.p === tp && x.S.t >= min && (flaga('wszystkie') || (x.m & plM)) && (x.m & ~plM)), fr = {};
     C2.forEach(x => rowsOf(x.m & ~plM).forEach(r => { fr[r] = (fr[r] || 0) + 1; }));
     const komb = (a, b) => { let r = 1; for (let i = 0; i < b; i++) r = r * (a - i) / (i + 1); return r; };
     let RW = Object.keys(fr).map(Number).sort((a, b) => fr[b] - fr[a]); const K = K0 || RW.length; while (RW.length > K && komb(RW.length, K) > +opt('max-zest', 1000)) RW.pop();
