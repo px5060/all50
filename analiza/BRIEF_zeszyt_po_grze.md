@@ -121,6 +121,11 @@ Brief do nowej sesji. Kontynuacja szukań układów ZESZYTU T50, w których zami
     8 kroków z większą liczbą układów (`rozszerz --kroki 8 --wszystkie`: całe + z rozegranymi): 33 układy 10× (w.12,17,19,20,23,25,27,28),
     20 układów 13× (w.10,11,14,17,19,20,23,29) → + 5 z w.4 = 25 układów 10×; 20 układów 12× (w.17,19,20,23,25,27,28,29). Więcej układów = rzadziej razem.
 
+20. **T50 x1x, karta 278 P (cała wolna)** (01.12, kody do Nr 15 656) — `zestawy --karta 278P --wierszy 6|7|8 --grupa`, wszystkie nigdy wszystkie puste:
+    7 wierszy 1,2,8,10,17,24,28: 11 układów (wszystkie z w.8) naraz 30× (≥ 10 z 11: 31×, 0 trigger); 5 układów 38× (w.1,2,8,10,12,17,28);
+    7 wierszy 9,14,16,19,20,21,23: 15 układów (wszystkie z w.9) 26× (≥ 13 z 15: 27×, 0); 6 wierszy 2,8,10,17,19,23: 10 układów 33×, 8 — 36×;
+    8 wierszy 1,2,8,10,12,17,19,28: 21 układów 21×, 12 — 25×.
+
 ## Otwarte (następna sesja)
 
 - Wynik tabel z p. 9 (karta 277 P, strony 441 / 442 T60).
