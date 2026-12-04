@@ -101,6 +101,31 @@ Brief do nowej sesji. Kontynuacja szukań układów ZESZYTU T50, w których zami
     20× (w.20,22,23,29); 5 kroków: 14 układów 15×; 6 kroków: 24 układy 12×; 7: 48 układów 8×; 8: brak. Grupa 14 (p. 14) + układy z rozegranymi wierszami
     (`rozszerz <14> --tylko-rozegrane`): 18 układów 13×, 25 — 12×, 30 — 8×, nigdy wszystkie puste.
 
+16. **T60 xx1, strona 442** (28.11, kody do Nr 13 235; w.1–5 = 000 000 300 100 **301** → xx1 tylko na w.5; w.6 = Nr 13 236 w grze → `--pomin 5,6`):
+    `zestawy --t60 --cel xx1 --karta 442 --min 60 --pomin 5,6 --wierszy 8 --grupa`: 12 układów naraz 20× (w.8,11,14,15,17,18,20,21 = Nr 13 238 · 13 241 ·
+    13 244 · 13 245 · 13 247 · 13 248 · 13 250 · 13 251), 21 — 16× (w.7,8,11,14,15,18,20,29), 28 — 12× (w.7,11,14,17,21,23,28,30, wygrana najpóźniej k3),
+    38 — 8×. + układy z rozegranymi w.1–4 (`rozszerz … --tylko-rozegrane --pomin 6`): grupa 12 → 14 układów 16×, 17 — 12×; grupa 21 → 28 układów 14×.
+    U grupy 12: wszystkie 8 wierszy puste w historii 10% stron (teoria 6,8%); przy 10–11 z 12 naraz 3× wszystkie trigger.
+
+17. **T60 xx1 str. 442 dalej** (29.11, kody do Nr 13 247): xx1 na w.7 (101), 12, **15** (101 → ciąg z p. 16 zamknął się na k4), 17. Reszta strony w.18–30:
+    7 wierszy 18,20,21,23,24,28,29 (Nr 13 248 · 13 250 · 13 251 · 13 253 · 13 254 · 13 258 · 13 259): 14 układów naraz 16×, + 4·18·20/21/23/28/29 → 19 układów 15×,
+    + 4·18·24 → 20 układów 14×, nigdy wszystkie puste; 6 wierszy 18,20,23,24,28,29: 8 układów 21×. Same układy z rozegranymi wierszami: brak grupy ≥ 10×.
+
+18. **T50 x1x, karta 278 L** (29.11, kody do Nr 15 632; w.1–4 bez środka): `zestawy --karta 278L --wierszy 7|8 --grupa` + `rozszerz … --tylko-rozegrane`.
+    7 wierszy 6,15,18,19,23,24,27 (Nr 15 634 · 15 643 · 15 646 · 15 647 · 15 651 · 15 652 · 15 655): 13 układów (wszystkie z w.15) naraz 25×, + 4·15·23, 4·15·24
+    → 15 układów 21×, 19 — 19×; nigdy wszystkie puste (w historii wszystkie 7 puste 10,1% połówek). 8 wierszy (+ w.13): 17 układów 20×, 24 — 15×.
+
+19. **T60 xx1, strona 443** (30.11, kody do Nr 13 267 + w.8 bez xx1 od użytkownika; xx1 tylko na w.2). Str. 442: ciąg z p. 17 wygrał na k5 (w.24 = 101).
+    7 wierszy 12,19,20,23,25,28,29: 12 układów (wszystkie z w.23) naraz 20×, + 4·12·23, 4·23·25, 4·23·29 → 15 układów 18×; nigdy wszystkie puste
+    (wszystkie 7 puste w historii 10,4% stron). 8 wierszy 10,11,14,17,19,20,23,29: 13 układów 15×. Same układy z rozegranymi w.5–8: 6 wierszy 18 układów 15×.
+    8 kroków z większą liczbą układów (`rozszerz --kroki 8 --wszystkie`: całe + z rozegranymi): 33 układy 10× (w.12,17,19,20,23,25,27,28),
+    20 układów 13× (w.10,11,14,17,19,20,23,29) → + 5 z w.4 = 25 układów 10×; 20 układów 12× (w.17,19,20,23,25,27,28,29). Więcej układów = rzadziej razem.
+
+20. **T50 x1x, karta 278 P (cała wolna)** (01.12, kody do Nr 15 656) — `zestawy --karta 278P --wierszy 6|7|8 --grupa`, wszystkie nigdy wszystkie puste:
+    7 wierszy 1,2,8,10,17,24,28: 11 układów (wszystkie z w.8) naraz 30× (≥ 10 z 11: 31×, 0 trigger); 5 układów 38× (w.1,2,8,10,12,17,28);
+    7 wierszy 9,14,16,19,20,21,23: 15 układów (wszystkie z w.9) 26× (≥ 13 z 15: 27×, 0); 6 wierszy 2,8,10,17,19,23: 10 układów 33×, 8 — 36×;
+    8 wierszy 1,2,8,10,12,17,19,28: 21 układów 21×, 12 — 25×.
+
 ## Otwarte (następna sesja)
 
 - Wynik tabel z p. 9 (karta 277 P, strony 441 / 442 T60).
