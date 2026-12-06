@@ -4,6 +4,7 @@ Ten folder działa jak „projekt” w czacie: nowa sesja Claude Code czyta ten 
 Repo jest **publiczne**, więc nie zapisujemy tu zakładów ani kwot użytkownika (podaje je w rozmowie albo screenem ZAKŁADY).
 
 **Sesja ocen** (tylko „oceń …” / „wyszukaj modele …”): skrócona instrukcja w `analiza/SESJA_OCEN.md`.
+**Opiekun** (przegląd za użytkownika — sam 2× dziennie albo „opiekun”): `analiza/OPIEKUN.md`.
 
 ## Start sesji (zawsze)
 
@@ -205,6 +206,7 @@ Przycisk **🔎 Wyszukaj najlepsze** w MOJE → OCENY (MOJE 1.52.0): MOJE wysył
 ```
 analiza/PROJEKT.md          ten opis (czytać na starcie)
 analiza/SESJA_OCEN.md       sesja tylko do ocen i wyszukiwania modeli (start, prośba → kroki, wysyłka, odpowiedź)
+analiza/OPIEKUN.md          agent: przegląd telefonu za użytkownika (sam 2× dziennie albo „opiekun”) — oceny nowych modeli + co zagrać, na co uważać
 analiza/BRIEF_zeszyt_po_grze.md  szukania ZESZYT T50 z 21–22.11 (gra na trafienie na pierwszej połówce po grze / po LOST-cie) — do nowej sesji
 analiza/MODELE.json         modele ze screenów (wybor = aktualnie polecany), bez zakładów
 analiza/narzedzia/pobierz.sh  pobranie repo z pulami / silnikami
@@ -219,8 +221,11 @@ analiza/narzedzia/kalibracja.py  czy historia przewiduje (SZUKAJ: po T0 puli; + 
 analiza/narzedzia/kalibracja_pkt9.py  czy skala 9 pkt przewiduje (stare pule, zakłady po T0; --sprawdz = zgodność z pkt9.js) → SKALA9
 analiza/narzedzia/propozycje.py  propozycje z całych pul SZUKAJ (numba) + ZESZYT (zeszyt_skan.js)
 analiza/narzedzia/teraz.py       modele z pul z zakładem na najbliższym wierszu (--kroki, --za), duplikaty „≈” i ten sam Nr co MOJE
+analiza/narzedzia/opiekun.py     przegląd dla Opiekuna: zakłady na najbliższe wiersze po Nr meczu (MOJE, BANK, ZESZYT), warunkowe, duże kroki, LOST w toku, oceny, pule
 analiza/narzedzia/najlepsze.py   🔎 Wyszukaj najlepsze (przycisk w MOJE → zadanie GitHuba w repo kody): k1–k3 do k3, k4–k6 do k6 → ocena → OCENY
-analiza/narzedzia/zeszyt_po_grze.js  ZESZYT T50 „pierwsza połówka po grze”: ranking / teraz / polost / razem / zestawy / progresja (BRIEF_zeszyt_po_grze.md)
+analiza/narzedzia/zeszyt_po_grze.js  ZESZYT T50 „pierwsza połówka po grze”: ranking / teraz / polost / polost1 / razem / zestawy / progresja, --json (BRIEF_zeszyt_po_grze.md)
+analiza/narzedzia/progresje_auto.js   ZESZYT: po końcu strony (T50 połówka, T60 strona) progresje A (8 kroków), B (6) i L1–L3 (po LOST-cie na k1) → progresje.json;
+                                     uruchamia je akcja GitHuba w repo kodów (.github/workflows/progresje.yml) po każdej wysyłce stan.json
 analiza/narzedzia/zeszyt_skan.js  przegląd wszystkich układów ZESZYTU T50 / T60
 analiza/narzedzia/szukaj.py   silnik SZUKAJ (1:1) + MIX3 v14 + statystyki od kroku, najbliższy zakład
 analiza/narzedzia/zeszyt.js   ZESZYT T50 / T60 silnikami aplikacji: stan, plan kroków z Nr i stawkami

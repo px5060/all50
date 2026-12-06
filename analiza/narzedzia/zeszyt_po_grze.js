@@ -21,8 +21,11 @@
 //        same układy z już rozegranym wierszem (np. w.1) po grze: K wierszy do gry, największa grupa naraz ≥ T× i nigdy wszystkie K wierszy puste
 //        --wszystkie: razem układy z rozegranymi wierszami i całe (wszystkie wiersze jeszcze do gry)
 //   node analiza/narzedzia/zeszyt_po_grze.js rozszerz <układy> --najw [--kroki K] — to samo, ale tylko z podanych układów (np. po trafieniu bez tych z trafionym wierszem)
+//   node analiza/narzedzia/zeszyt_po_grze.js polost1 [--top 3] [--min 80] [--limit 9]
+//        po LOST-cie, teraz gra na k1 (gra po LOST-cie zaczęta, żaden krok jeszcze nie rozegrany) — ranking: najwięcej gier wygranych na k1–k3
+//   --json (zestawy, zestawy --grupa, polost1): wynik jako JSON (dla progresje_auto.js — automatyczne progresje A / B / LOST po końcu strony)
 //   node analiza/narzedzia/zeszyt_po_grze.js progresja [--kroki 5]                    sprawdzenie progresji 8·8·16·32·… na środek (od trafienia / sztywno w połówkach)
-//   opcje wspólne: --stan ../px5060/kody/stan.json · --dopisz 010,000 (kody spoza telefonu, tylko do liczenia) · --pomin 5,6 (bez układów z tymi wierszami) · --t60 [--cel x1x|xx1] = ZESZYT T60 (strony po 30 wierszy, układy 3 wierszy, po 1 pustej stronie)
+//   opcje wspólne: --stan ../px5060/kody/stan.json · --dopisz 010,000 (kody spoza telefonu, tylko do liczenia) · --pomin 5,6 (bez układów z tymi wierszami) · --kody-do 15684 (kody tylko do tego Nr) · --t60 [--cel x1x|xx1] = ZESZYT T60 (strony po 30 wierszy, układy 3 wierszy, po 1 pustej stronie)
 'use strict';
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const A = process.argv.slice(2), tryb = A[0], opt = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : A[i + 1]; }, flaga = k => A.includes('--' + k);
@@ -31,7 +34,8 @@ const T60 = flaga('t60'), TAB = T60 ? 't60' : 't50', CEL = T60 ? opt('cel', 'x1x
 const E = vm.runInNewContext(fs.readFileSync(path.join(D, 'zeszyt', T60 ? 'silnik60.js' : 'silnik.js'), 'utf8') + '\n;({buildBook, partsOf});', {});
 const d = JSON.parse(fs.readFileSync(STAN, 'utf8')), c = d[TAB].kody.match(/.{3}/g); let P = {}; try { P = JSON.parse((d.storage || {})['zeszyt_v1_poprawki_' + TAB] || '{}') || {}; } catch (e) {}
 for (const nr in P) if (+nr >= 1 && +nr <= c.length && /^\d{3}$/.test(P[nr])) c[nr - 1] = P[nr];   // poprawki kodów z ZESZYTU (jak liczy ZESZYT)
-if (opt('dopisz')) for (const x of opt('dopisz').split(',')) if (/^\d{3}$/.test(x)) c.push(x);   // --dopisz 010,000: kody jeszcze niewpisane w telefonie (tylko do tego liczenia)
+if (opt('dopisz')) for (const x of opt('dopisz').split(',')) if (/^\d{3}$/.test(x)) c.push(x);
+if (+opt('kody-do', 0) > 0 && +opt('kody-do') < c.length) c.length = +opt('kody-do');   // --kody-do N: jak gdyby kody kończyły się na Nr N (sprawdzanie wstecz)   // --dopisz 010,000: kody jeszcze niewpisane w telefonie (tylko do tego liczenia)
 const n = c.length, B = E.buildBook(n + 60), POZ = CEL === 'xx1' ? 2 : 1, ST = [8, 8, 16, 32, 64, 128, 256, 512, 1024, 2048], KURS = 3;
 const kw = row => [...row.pre, ...(row.nr ? [row.nr] : []), ...row.dop], hitK = x => c[x - 1][POZ] === '1';
 const norm = x => String(x).toUpperCase().replace(/STR\.?|\s/g, ''), pol = (k, p) => T60 ? `str. ${k}` : `${k} ${p ? 'P' : 'L'}`, pct = (a, b) => b ? `${a}/${b} (${(100 * a / b).toFixed(1)}%)` : '—';
@@ -45,7 +49,7 @@ function przebieg(w, L) {
     if (E.partsOf(k)[p] < mx) continue;
     const rows = B.cards[k].parts[p], rozeg = []; let hit = 0, krok = 0;
     for (const r of w) { const row = rows[r - 1];
-      if (row.nr > n) { teraz = { k, p, r, rozeg, pierwsza: poGrze && !gra, poLost: poLost && !gra, gra: !!gra }; break scan; }
+      if (row.nr > n) { teraz = { k, p, r, rozeg, pierwsza: poGrze && !gra, poLost: poLost && !gra, gra: !!gra, st: gra ? gra.st : 0 }; break scan; }
       for (const x of kw(row)) { if (x > n) continue; if (gra) gra.st++; krok++; if (hitK(x)) { hit = r; break; } }
       rozeg.push(r); if (hit) break; }
     if (gra) { H.push({ k, p, gra: true, hit }); if (hit) { gry++; sts.push(gra.st); ostLost = gra.st > L; if (ostLost) lost++; poGrze = true; poLost = ostLost; gra = null; nobs = 0; } continue; }
@@ -60,7 +64,7 @@ const statPoGrze = R => { const E1 = R.H.filter(h => h.pierwsza), t = E1.length,
 const nrWierszy = (k, p, w) => w.map(r => `w.${r} Nr ${kw(B.cards[k].parts[p][r - 1]).join('+')}`).join(' · ');
 const stanT = R => !R.teraz ? '?' : R.teraz.pierwsza ? `TERAZ pierwsza próba po grze (karta ${pol(R.teraz.k, R.teraz.p)}${R.teraz.rozeg.length ? ', rozegrane ' + R.teraz.rozeg.join('·') : ''})` : R.teraz.gra ? 'w grze' : 'czeka na pustą trójkę';
 const pFreq = c.filter(x => x[POZ] === '1').length / n;
-console.log(`ZESZYT ${TAB.toUpperCase()} ${CEL}: kody do Nr ${n} · cel w ${(100 * pFreq).toFixed(1)}% kodów · zwykły trigger (3 puste wiersze) ≈ ${(100 * (1 - pFreq) ** 3).toFixed(0)}%`);
+if (!flaga('json')) console.log(`ZESZYT ${TAB.toUpperCase()} ${CEL}: kody do Nr ${n} · cel w ${(100 * pFreq).toFixed(1)}% kodów · zwykły trigger (3 puste wiersze) ≈ ${(100 * (1 - pFreq) ** 3).toFixed(0)}%`);
 
 if (tryb === 'ranking' || tryb === 'teraz') {
   const min = +opt('min', 80), top = +opt('top', 15), karta = opt('karta'), W = [];
@@ -82,6 +86,18 @@ if (tryb === 'ranking' || tryb === 'teraz') {
   const L = Object.values(best).sort((x, y) => y.R.lost - x.R.lost || y.R.gry - x.R.gry);
   console.log(`po LOST-cie, teraz pierwsza połówka po nim, w historii zawsze trafienie na pierwszej połówce · do gry tylko wiersze ${od}–${do_}${wsz ? ' (wszystkie 3)' : ''}: ${L.length}`);
   for (const { R, poL, zostaje } of L) console.log(`  ${R.w.join('·')} k${R.L} | gier ${R.gry}, LOST ${R.lost} | po wcześniejszych LOST-ach trafienie w wierszu ${poL.map(h => h.hit).join(', ')} | karta ${pol(R.teraz.k, R.teraz.p)}, rozegrane bez trafienia: ${R.teraz.rozeg.join('·') || '—'} · do gry: ${nrWierszy(R.teraz.k, R.teraz.p, zostaje)}`);
+} else if (tryb === 'polost1') {
+  // po LOST-cie gra na k1: ostatnia gra modelu przegrana (krok > limit), gra po niej już zaczęta (pusta trójka była), żaden krok jeszcze nie rozegrany;
+  // ranking: odsetek gier wygranych na krokach 1–3 (cała historia modelu), przy równych — więcej gier
+  const top = +opt('top', 3), min = +opt('min', T60 ? 60 : 80), L = +opt('limit', 9), out = [];
+  for (const w of trojki(1, WIERSZY)) { const R = przebieg(w, L), T = R.teraz; if (!R.ostLost || !T || !T.gra || T.st || R.gry < min) continue;
+    const w13 = R.sts.filter(s => s <= 3).length, poL = R.H.filter(h => h.poLost).length;
+    const nr = []; for (const r of w.filter(r => r >= T.r)) nr.push(...kw(B.cards[T.k].parts[T.p][r - 1]).filter(x => x > n));
+    out.push({ w, gry: R.gry, lost: R.lost, w13, pct: w13 / R.gry, k: T.k, p: T.p, karta: norm(pol(T.k, T.p)), nr: nr.slice(0, 3) }); }
+  out.sort((a, b) => b.pct - a.pct || b.gry - a.gry);
+  if (flaga('json')) { console.log(JSON.stringify({ limit: L, min, wszystkich: out.length, modele: out.slice(0, top) })); process.exit(0); }
+  console.log(`po LOST-cie, teraz gra na k1 (limit k${L}, ≥ ${min} gier): ${out.length} układów · najwięcej wygranych na k1–k3:`);
+  for (const o of out.slice(0, top)) console.log(`  ${o.w.join('·').padEnd(9)} | gier ${o.gry}, LOST ${o.lost} | wygrane na k1–k3 ${pct(o.w13, o.gry)} | karta ${o.karta} · k1–k3 Nr ${o.nr.join(' · ')}`);
 } else if (tryb === 'razem') {
   const M = A.slice(1).filter(x => /^\d+([.·]\d+){2}$/.test(x)).map(x => przebieg(x.split(/[.·]/).map(Number).sort((a, b) => a - b), 9));
   if (!M.length) { console.log('podaj układy, np. razem 11.12.27 6.21.27'); process.exit(1); }
@@ -114,7 +130,7 @@ if (tryb === 'ranking' || tryb === 'teraz') {
     const F = new Uint32Array(NW); for (const h of R.H) if (h.pierwsza) { const i = HI.get(`${h.k}.${h.p}`); F[i >> 5] |= 1 << (i & 31); }
     (G[pk] = G[pk] || { i: HI.get(`${T.k}.${T.p}`), C: [] }).C.push({ R, S, F, m: w.reduce((a, r) => a | 1 << r, 0) }); }
   const pk = karta ? norm(karta) : Object.keys(G).sort((a, b) => G[a].i - G[b].i)[0];
-  if (!G[pk]) { console.log(`brak układów na pierwszej próbie po grze na karcie ${pk || '?'}`); process.exit(0); }
+  if (!G[pk]) { console.log(flaga('json') ? JSON.stringify({ karta: pk || null, brak: 1 }) : `brak układów na pierwszej próbie po grze na karcie ${pk || '?'}`); process.exit(0); }
   const C = G[pk].C.sort((x, y) => x.S.ud - y.S.ud), [tk, tp] = HK[G[pk].i], Z = [];
   const rowsOf = m => { const r = []; for (let i = 1; i <= WIERSZY; i++) if (m >> i & 1) r.push(i); return r; };
   const buf = Array.from({ length: maxU + 1 }, () => new Uint32Array(NW)), sel = []; let wszZ = 0, oczek = 0, zeroN = 0, progZ = 0;
@@ -156,6 +172,9 @@ if (tryb === 'ranking' || tryb === 'teraz') {
               best[T] = { um, G: G.map(j => cand[j]), I, nc }; }
           let bh = -1, bv = -1; for (let q = 0; q < NH; q++) if (!loss[q] && !uzyte.has(q)) { const v = ile(gl, gh, q); if (v > bv) { bv = v; bh = q; } }
           if (bh < 0 || bv < 2) break; h = bh; } } }
+    if (flaga('json')) { console.log(JSON.stringify({ karta: pk, k: tk, p: tp, wierszy: Wn, grupy: progi.filter(T => best[T]).map(T => { const b = best[T], W = rowsOf(b.um);
+      return { prog: T, uklady: b.G.map(x => x.R.w), z: b.nc, naraz: b.I.length, wiersze: W, nr: W.map(r => kw(B.cards[tk].parts[tp][r - 1])), kroki: b.I.map(i => { const h = hitM[i] & b.um; return h ? W.findIndex(r => h >> r & 1) + 1 : 0; }),
+        puste: (pe => [pe.filter(m => !(m & b.um)).length, pe.length])(hitM.filter((m, i) => m >= 0 && E.partsOf(HK[i][0])[HK[i][1]] >= W[W.length - 1])) }; }) })); process.exit(0); }
     console.log(`karta ${pk}: ${Wn} wierszy, największa grupa układów naraz na pierwszej próbie po grze i nigdy wszystkie trigger (sprawdzone zestawy wierszy: ${SU.length}):`);
     for (const T of progi) { const b = best[T]; if (!b) { console.log(`  ≥ ${T}× naraz: brak`); continue; } const W = rowsOf(b.um);
       const kroki = b.I.map(i => { const h = hitM[i] & b.um; return h ? W.findIndex(r => h >> r & 1) + 1 : 0; });
@@ -166,6 +185,8 @@ if (tryb === 'ranking' || tryb === 'teraz') {
   for (const z of Z) z.ud = z.sel.reduce((a, i) => a + C[i].S.ud, 0) / z.sel.length;
   Z.sort((x, y) => y.razem.length - x.razem.length || x.ud - y.ud); Z.length = Math.min(Z.length, top);
   for (const z of Z) { const W = rowsOf(z.um), pe = hitM.filter((m, i) => m >= 0 && E.partsOf(HK[i][0])[HK[i][1]] >= W[W.length - 1]); z.puste = pe.filter(m => !(m & z.um)).length; z.wsz = pe.length; }
+  if (flaga('json')) { console.log(JSON.stringify({ karta: pk, k: tk, p: tp, wierszy: Wn, ukladow: C.length, zestawow: wszZ, zestawy: Z.map(z => { const W = rowsOf(z.um);
+    return { uklady: z.sel.map(i => C[i].R.w), wiersze: W, nr: W.map(r => kw(B.cards[tk].parts[tp][r - 1])), naraz: z.razem.length, przeg: z.przeg, kroki: z.kroki, puste: [z.puste, z.wsz], trig: z.sel.map(i => +C[i].S.ud.toFixed(3)) }; }) })); process.exit(0); }
   console.log(`karta ${pk}: układów na pierwszej próbie po grze (≥ ${min} gier) ${C.length} · zestawy 2–${maxU} układów dające razem ${Wn} wierszy (≥ ${minRazem} razy naraz w historii): ${wszZ}`);
   console.log(`  bez przegranej progresji, gdy wszystkie były naraz na pierwszej próbie: ${zeroN} (z samego przypadku oczekiwane ok. ${oczek.toFixed(0)}) · wszystkie ${Wn} wierszy puste: teoria ${(100 * (1 - pFreq) ** Wn).toFixed(1)}%`);
   for (const z of Z) { const W = rowsOf(z.um);
@@ -243,4 +264,4 @@ if (tryb === 'ranking' || tryb === 'teraz') {
     rap(`B) sztywno w połówkach: wiersze 1–${kroki}, ${kroki + 1}–${2 * kroki} …`, S); }
   const q = 1 - pFreq; let ev = 0, post = 0, sum = 0; for (let i = 0; i < kroki; i++) { sum += ST[i]; post += q ** i * ST[i]; ev += q ** i * pFreq * (KURS * ST[i] - sum); } ev -= q ** kroki * sum;
   console.log(`teoria (kody bez pamięci): wygrana serii ${(100 * (1 - q ** kroki)).toFixed(1)}% · średnio ${ev.toFixed(2)} zł na serię (${(100 * ev / post).toFixed(1)}% postawionego)`);
-} else console.log('tryby: ranking | teraz | polost | razem | progresja (opis na górze pliku)');
+} else console.log('tryby: ranking | teraz | polost | polost1 | razem | zestawy | rozszerz | progresja (opis na górze pliku)');

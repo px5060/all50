@@ -144,3 +144,12 @@ historia nic nie przewiduje). Progresja nie zmienia wartości oczekiwanej (−13
 
 Po polsku, krótko; przy układzie: wiersze → **Nr** do gry (pogrubione), krok, stawka; przy zestawie — tabela kroków (Nr, wiersz, stawka, razem,
 wynik przy trafieniu, które układy zamyka). Tylko **T50** (T60 użytkownik gra inaczej). Zmiany w repo przez PR, scalane po „scal”.
+
+## Automat po końcu strony (06.12.2026)
+
+Prośba użytkownika: gdy w ZESZYCIE skończy się strona, same mają się znaleźć progresje A i B (T50 i T60) z układów na pierwszej stronie
+po zakończonej grze oraz po 3 układy po LOST-cie na k1 z najwyższym odsetkiem wygranych na k1–k3. Robi to `progresje_auto.js`
+(akcja GitHuba w repo kodów po każdej wysyłce `stan.json`; liczy tylko po końcu strony): A = `zestawy --wierszy 8 --grupa` (grupa z
+największym iloczynem układy × razy naraz, ≥ 5×), B = `zestawy --wierszy 6` (pierwszy zestaw bez przegranej), L1–L3 = `polost1 --top 3`.
+T50 środek (x1x), T60 xx1. Wynik w `progresje.json` (wpisy `auto: 1`; poprzednie automatyczne i rozegrane do końca znikają) → ZESZYT.
+Sprawdzanie wstecz: `--kody-do t50:N,t60:N` (jak gdyby kody kończyły się na Nr N).
