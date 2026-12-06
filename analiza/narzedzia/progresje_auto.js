@@ -7,10 +7,13 @@
 //        — zeszyt_po_grze.js zestawy --wierszy 8 --grupa;
 //   B  — 6 kroków: zestaw 2–3 takich układów dający 6 wierszy, najczęściej naraz, progresja ani razu nie przegrała — zestawy --wierszy 6;
 //   L1–L3 — układy po LOST-cie, gra po nim na k1 (pusta trójka już była, żaden krok nie rozegrany), najwięcej gier wygranych na k1–k3 — polost1.
+//        WYŁĄCZONE od 06.12.2026 (prośba użytkownika: „są gorsze od tego, co znajduje Claude w sesji — na razie zaprzestań”); liczy je tylko
+//        z flagą --z-l. Bez niej stare automatyczne L tej tabeli i tak znikają przy przeliczeniu strony (jak każde stare auto).
 // Cel: T50 środek (x1x), T60 xx1 (jak dotychczasowe progresje od Claude). Wynik → progresje.json (repo kodów) → ZESZYT (przytrzymanie karty).
 // Stan automatu w progresje.json → auto: {t50|t60: {strona, od, do, kiedy}} — liczy, gdy kody doszły do „do” (koniec strony) albo przy pierwszym razie.
 // Stare wpisy tej tabeli: poprzednie automatyczne i te, których wszystkie kroki są już rozegrane, znikają.
 // Użycie: node progresje_auto.js [--stan …/kody/stan.json] [--plik …/kody/progresje.json] [--zapisz] [--wymus] [--kody-do t50:15684,t60:13290]
+//   [--z-l]  (L1–L3 po LOST-cie — domyślnie wyłączone)
 //   (uruchamia go akcja GitHuba w repo kodów po każdej wysyłce stan.json — .github/workflows/progresje.yml)
 'use strict';
 const fs = require('fs'), vm = require('vm'), path = require('path'), { execFileSync } = require('child_process');
@@ -40,7 +43,7 @@ for (const t of ['t50', 't60']) {
   if (st && st.strona === id && !flaga('wymus')) { console.log(`${t}: strona ${karta} już policzona (kody do Nr ${n}, koniec strony Nr ${str.do})`); continue; }
   const run = (...a) => JSON.parse(execFileSync('node', [NARZ, ...a, ...T.args, '--json', '--stan', STAN, ...(CUT[t] ? ['--kody-do', String(n)] : [])], { encoding: 'utf8', maxBuffer: 64 << 20 }).trim().split('\n').pop());
   const nowe = [], nr = x => ({ nr: x }), uk = U => U.map(w => w.join('·')).join(', ');
-  const zA = run('zestawy', '--wierszy', '8', '--grupa', '--karta', id), zB = run('zestawy', '--wierszy', '6', '--top', '1', '--karta', id), zL = run('polost1', '--top', '3');
+  const zA = run('zestawy', '--wierszy', '8', '--grupa', '--karta', id), zB = run('zestawy', '--wierszy', '6', '--top', '1', '--karta', id), zL = flaga('z-l') ? run('polost1', '--top', '3') : { modele: [] };   // L1–L3 wyłączone (06.12.2026)
   const gA = (zA.grupy || []).filter(g => g.naraz >= 5).sort((a, b) => b.uklady.length * b.naraz - a.uklady.length * a.naraz)[0];
   if (gA) nowe.push({ id: `${t}-${id}-A`, auto: 1, t, karta, nazwa: 'A', kolor: '#1a9b3a', cel: T.cel, kroki: gA.nr.flat().map(nr),
     opis: `auto po końcu strony · 8 kroków: ${gA.uklady.length} układów na 1. próbie po grze (${uk(gA.uklady)}); w historii naraz ${gA.naraz}×, ani razu wszystkie puste (wygrana na krokach ${gA.kroki.join(',')}); te 8 wierszy puste na ${pc(...gA.puste)} ${t === 't60' ? 'stron' : 'połów'}`, modele: [] });
