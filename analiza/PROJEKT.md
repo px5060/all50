@@ -223,7 +223,9 @@ analiza/narzedzia/propozycje.py  propozycje z całych pul SZUKAJ (numba) + ZESZY
 analiza/narzedzia/teraz.py       modele z pul z zakładem na najbliższym wierszu (--kroki, --za), duplikaty „≈” i ten sam Nr co MOJE
 analiza/narzedzia/opiekun.py     przegląd dla Opiekuna: zakłady na najbliższe wiersze po Nr meczu (MOJE, BANK, ZESZYT), warunkowe, duże kroki, LOST w toku, oceny, pule
 analiza/narzedzia/najlepsze.py   🔎 Wyszukaj najlepsze (przycisk w MOJE → zadanie GitHuba w repo kody): k1–k3 do k3, k4–k6 do k6 → ocena → OCENY
-analiza/narzedzia/zeszyt_po_grze.js  ZESZYT T50 „pierwsza połówka po grze”: ranking / teraz / polost / razem / zestawy / progresja (BRIEF_zeszyt_po_grze.md)
+analiza/narzedzia/zeszyt_po_grze.js  ZESZYT T50 „pierwsza połówka po grze”: ranking / teraz / polost / polost1 / razem / zestawy / progresja, --json (BRIEF_zeszyt_po_grze.md)
+analiza/narzedzia/progresje_auto.js   ZESZYT: po końcu strony (T50 połówka, T60 strona) progresje A (8 kroków), B (6) i L1–L3 (po LOST-cie na k1) → progresje.json;
+                                     uruchamia je akcja GitHuba w repo kodów (.github/workflows/progresje.yml) po każdej wysyłce stan.json
 analiza/narzedzia/zeszyt_skan.js  przegląd wszystkich układów ZESZYTU T50 / T60
 analiza/narzedzia/szukaj.py   silnik SZUKAJ (1:1) + MIX3 v14 + statystyki od kroku, najbliższy zakład
 analiza/narzedzia/zeszyt.js   ZESZYT T50 / T60 silnikami aplikacji: stan, plan kroków z Nr i stawkami
