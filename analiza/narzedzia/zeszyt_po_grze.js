@@ -23,7 +23,7 @@
 //   node analiza/narzedzia/zeszyt_po_grze.js rozszerz <układy> --najw [--kroki K] — to samo, ale tylko z podanych układów (np. po trafieniu bez tych z trafionym wierszem)
 //   node analiza/narzedzia/zeszyt_po_grze.js polost1 [--top 3] [--min 80] [--limit 9]
 //        po LOST-cie, teraz gra na k1 (gra po LOST-cie zaczęta, żaden krok jeszcze nie rozegrany) — ranking: najwięcej gier wygranych na k1–k3
-//   --json (zestawy, zestawy --grupa, polost1): wynik jako JSON (dla progresje_auto.js — automatyczne progresje A / B / LOST po końcu strony)
+//   --json (zestawy, zestawy --grupa, polost1): wynik jako JSON (dawniej dla progresje_auto.js — automat usunięty 07.12.2026)
 //   node analiza/narzedzia/zeszyt_po_grze.js progresja [--kroki 5]                    sprawdzenie progresji 8·8·16·32·… na środek (od trafienia / sztywno w połówkach)
 //   opcje wspólne: --stan ../px5060/kody/stan.json · --dopisz 010,000 (kody spoza telefonu, tylko do liczenia) · --pomin 5,6 (bez układów z tymi wierszami) · --kody-do 15684 (kody tylko do tego Nr) · --t60 [--cel x1x|xx1] = ZESZYT T60 (strony po 30 wierszy, układy 3 wierszy, po 1 pustej stronie)
 'use strict';

@@ -145,7 +145,11 @@ historia nic nie przewiduje). Progresja nie zmienia wartości oczekiwanej (−13
 Po polsku, krótko; przy układzie: wiersze → **Nr** do gry (pogrubione), krok, stawka; przy zestawie — tabela kroków (Nr, wiersz, stawka, razem,
 wynik przy trafieniu, które układy zamyka). Tylko **T50** (T60 użytkownik gra inaczej). Zmiany w repo przez PR, scalane po „scal”.
 
-## Automat po końcu strony (06.12.2026)
+## Automat po końcu strony (06.12.2026) — USUNIĘTY 07.12.2026
+
+**Prośba użytkownika (07.12.2026): automat usunięty** (akcja `progresje.yml` w repo kodów i `progresje_auto.js`) — jego progresje są gorsze
+od modeli, które Claude szuka na prośbę. Progresje do ZESZYTU tylko z sesji Claude (`zeszyt_po_grze.js` → `progresje.json`).
+Opis niżej zostaje jako historia.
 
 Prośba użytkownika: gdy w ZESZYCIE skończy się strona, same mają się znaleźć progresje A i B (T50 i T60) z układów na pierwszej stronie
 po zakończonej grze oraz po 3 układy po LOST-cie na k1 z najwyższym odsetkiem wygranych na k1–k3. Robi to `progresje_auto.js`
