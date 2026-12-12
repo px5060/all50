@@ -63,7 +63,8 @@ Po polsku, krótko („daj modele, analizę zachowaj dla siebie”), formą neut
 
 > **S+ P… x1x — GRAĆ** · **Nr … · k4 · 32 zł** · do k8 w/r (%) · w 3 krokach w/r (%) · cykli …, LOST … · nakładanie z MOJE …
 
-Model SZUKAJ: dopisz **sugestię sposobu gry** z oceny (prosta progresja TERAZ / LOST po LOST-cie / BANK +3 / +5 — krok i stawka banku teraz);
+Model SZUKAJ: przy każdym oznacz **sposób gry** (🟧 TERAZ / 🟥 LOST / 🏦 BANK +3 / +5) i **czy bank ma przewagę** (pp z oceny, pole `gra.pp`);
+dopisz **sugestię sposobu gry** z oceny (prosta progresja TERAZ / LOST po LOST-cie / BANK +3 / +5 — krok i stawka banku teraz);
 w telefonie wybór ＋ Do MOJE / ＋ Do LOST / ＋ Do BANK (Twój model: Przenieś do BANK / TERAZ).
 Sugestia **LOST tylko po LOST-cie** (albo BANK, jeśli uzasadniony); po WIN po LOST-cie model — też SZUKAJ LOST — wraca do puli: TERAZ albo BANK.
 Przy modelu L / po LOST-cie podać: ile gier tuż po LOST-cie w historii i jak się skończyły (sekcja „Gry po LOST”).
