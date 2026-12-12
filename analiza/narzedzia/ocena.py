@@ -121,44 +121,48 @@ def pkt9(app, tabela, ev, N):
 
 
 def bank_stan(M, bs, ph, w):
-    """BANK +w jak w MOJE (bankOf): bank gra w każdym cyklu modelu tylko jego pierwsze w zakładów; WIN modelu w oknie = WIN banku na kroku
-    (przeniesione kroki + krok modelu), inaczej bank przegrywa okno i gra dalej w następnym cyklu, bez limitu (k9 1024 zł, k10 2048 zł …).
+    """BANK +w jak w MOJE (bankOf, od 1.69.0 z limitem): bank gra w każdym cyklu modelu tylko jego pierwsze w zakładów; WIN modelu w oknie = WIN banku
+    na kroku (przeniesione kroki + krok modelu), inaczej bank przegrywa okno i gra dalej w następnym cyklu — do limitu (+3 k9 1024 zł, +5 k10 2048 zł);
+    przegrany krok limitu = LOST banku, od następnego cyklu modelu bank od k1.
     M = krok WIN modelu w każdym zamkniętym cyklu (99 = LOST), bs = przegrane zakłady bieżącego cyklu, ph = 2: zakład ustawiony"""
-    carry, ser = 0, []
+    lim = 9 if w == 3 else 10; carry, ser, lost = 0, [], 0
     for m in M:
         if m <= w:
             ser.append(carry + m); carry = 0
         else:
             carry += w
-    okno = bs < w; ws = carry + 1 if okno else carry + w + 1; nxt = carry + bs + 1 if okno else ws; otw = carry + bs if okno else carry + w
+            if carry >= lim:
+                lost += 1; carry = 0
+    bust = bs >= w and carry + w >= lim   # w tym cyklu bank przegrał już krok limitu — LOST teraz, od k1 po końcu cyklu modelu
+    okno = bs < w; ws = carry + 1 if okno else 1 if bust else carry + w + 1; nxt = carry + bs + 1 if okno else ws; otw = carry + bs if okno else 0 if bust else carry + w
     eq = lambda x: sum(1 for m in M if m == x); gt = lambda x: sum(1 for m in M if m > x)
     surv, cum, p = 1.0, 0.0, []
     for i in range(3 if w == 3 else 2):   # szanse z historii: najbliższe okno (w bieżącym cyklu — tylko cykle, w których model też przegrał bs), potem kolejne
         war = i == 0 and okno; base = gt(bs) if war else len(M)
-        if not base:
+        if not base or ws + i * w > lim:   # okna tylko do limitu banku
             break
         pw = 0
         for x in range(bs + 1 if war else 1, w + 1):
             cum += surv * eq(x) / base; pw += eq(x) / base
         surv *= 1 - pw; p.append(cum)
     return {'w': w, 'nxt': nxt, 'stawka': S.ST[nxt - 1] if nxt <= 8 else 512 * 2 ** (nxt - 8), 'teraz': okno and ph == 2, 'okno': okno, 'ws': ws, 'we': ws + w - 1,
-            'maxk': max(ser + [otw]), 'over': sum(1 for x in ser if x > (9 if w == 3 else 10)), 'lim': 9 if w == 3 else 10, 'first': sum(1 for x in ser if x <= w) / len(ser) if ser else 0,
-            'p1': p[0] if p else None, 'p2': p[1] if len(p) > 1 else None, 'serii': len(ser), 'carry': carry, 'do8': sum(1 for x in ser if x <= 8)}
+            'maxk': max(ser + [otw] + ([lim] if lost or bust else [])), 'lost': lost, 'bust': bust, 'lim': lim, 'first': sum(1 for x in ser if x <= w) / (len(ser) + lost) if ser or lost else 0,
+            'p1': p[0] if p else None, 'p2': p[1] if len(p) > 1 else None, 'serii': len(ser) + lost, 'carry': carry, 'do8': sum(1 for x in ser if x <= 8)}   # serii: WIN-y i LOST-y banku
 
 
 def sposob_gry(k, stawka, zaklad, w8, r8, po_lost, s9, b9, B, M):
     """prośba użytkownika: po ocenie — lepiej prosta progresja (TERAZ; model po LOST — zakładka LOST) czy BANK, a BANK tylko wtedy, gdy ma jako model
-    wyraźnie lepsze szanse niż prosta progresja: w całej historii seria banku kończy się WIN do k8 (stawka ≤ 512 zł) częściej niż cykl prostej
-    progresji — o ≥ 2 pp przy ≥ 30 seriach (bank nie ma limitu: po k8 gra dalej 1024, 2048 zł …), skala 9 pkt banku ≥ 7 i nie niższa niż
-    prostej, a bank nie jest teraz w środku serii (krok banku ≤ k5). Inaczej prosta progresja."""
+    wyraźnie lepsze szanse niż prosta progresja: w całej historii seria banku (WIN-y i LOST-y banku) kończy się WIN do k8 (stawka ≤ 512 zł) częściej
+    niż cykl prostej progresji — o ≥ 2 pp przy ≥ 30 seriach (bank ma limit: +3 k9 1024 zł, +5 k10 2048 zł), skala 9 pkt banku ≥ 7 i nie niższa niż
+    prostej, a bank nie jest teraz w środku serii (krok banku ≤ k5). Inaczej prosta progresja. To samo liczy MOJE przy znaczku sposobu gry (1.78.0)."""
     tz = 'LOST' if po_lost else 'TERAZ'; wiersze = []; kd = sum(S.ST[k - 1:8]); pw = sum(1 for x in M if x <= 8); pr = pw / len(M)
     wiersze.append(f'prosta progresja ({"zakładka LOST — model jest po LOST" if po_lost else "TERAZ"}): k{k} {stawka} zł · {zaklad} · do k8 {pct(w8, r8)} · '
                    f'skala {s9 if s9 is not None else "—"}/9 · koszt do k8 najwyżej {kd} zł · cały model: WIN do k8 w {pw}/{len(M)} cykli ({pr:.1%})')
     for b in B:
-        st = 'gra teraz' if b['teraz'] else f'okno k{b["ws"]}–k{b["we"]} trwa' if b['okno'] else f'czeka na WIN modelu, potem okno k{b["ws"]}–k{b["we"]}'
+        st = 'gra teraz' if b['teraz'] else f'okno k{b["ws"]}–k{b["we"]} trwa' if b['okno'] else ('LOST banku w tym cyklu, ' if b['bust'] else '') + f'czeka na WIN modelu, potem okno k{b["ws"]}–k{b["we"]}'
         wiersze.append(f'BANK +{b["w"]}: {st} · k{b["nxt"]} {b["stawka"]} zł' + (f' (przeniesione z historii {b["carry"]} kroków)' if b['carry'] else '')
                        + (f' · w tym oknie {b["p1"]:.0%}' if b['p1'] is not None else '') + (f', w 2 oknach {b["p2"]:.0%}' if b['p2'] is not None else '')
-                       + f' · {b["first"]:.0%} serii wygranych w 1. oknie · najdłuższa seria k{b["maxk"]} · serie > k{b["lim"]}: {b["over"]}'
+                       + f' · {b["first"]:.0%} serii wygranych w 1. oknie · najdłuższa seria k{b["maxk"]} · LOST banku (k{b["lim"]}): {b["lost"]}'
                        + f' · cały model: WIN do k8 w {b["do8"]}/{b["serii"]} serii ({b["do8"] / b["serii"]:.1%}, {100 * (b["do8"] / b["serii"] - pr):+.1f} pp wobec prostej)'
                        + f' · skala {b9[b["w"]] if b9[b["w"]] is not None else "—"}/9')
     s9_ = s9 if s9 is not None else -1; zysk = lambda b: b['do8'] / b['serii'] - pr if b['serii'] else -1
@@ -173,7 +177,8 @@ def sposob_gry(k, stawka, zaklad, w8, r8, po_lost, s9, b9, B, M):
                                      else f'przewaga banku +{bb["w"]} ({100 * zysk(bb):+.1f} pp) bez potwierdzenia w skali (+3 {b9[3]}/9, +5 {b9[5]}/9; prosta {s9}/9)' if (b9[bb['w']] or -1) < max(7, s9_)
                                      else f'bank +{bb["w"]} jest teraz w środku serii (k{bb["nxt"]} {bb["stawka"]} zł — przeniesione przegrane z historii)')
         z = {'zalecana': tz, 'bank': None, 'po_lost': po_lost, 'tx': f'prosta progresja ({tz}) — {pw_}; limit k8, koszt najwyżej {kd} zł'}
-    wiersze.append(f'➜ sugestia: {z["tx"]}' + (' · BANK bez limitu: przy złej serii k9 1024 zł, k10 2048 zł' if z['zalecana'] == 'BANK' else ''))
+    z['pp'] = {str(b['w']): round(100 * zysk(b), 1) if b['serii'] >= 30 else None for b in B}   # przewaga banku jako modelu (pp) — znaczek w MOJE
+    wiersze.append(f'➜ sugestia: {z["tx"]}' + (f' · limit banku: k{zb["lim"]} ({512 * 2 ** (zb["lim"] - 8)} zł), przegrany = LOST banku' if z['zalecana'] == 'BANK' else ''))
     return z, wiersze
 
 

@@ -62,7 +62,9 @@ liczone jak MOJE (krok banku z przeniesionymi krokami, okno, szansa w oknie, naj
 szansach banku jako modelu** (prośba użytkownika): w całej historii seria banku kończy się WIN do k8 częściej niż cykl prostej progresji o ≥ 2 pp
 (≥ 30 serii), skala banku ≥ 7 i nie niższa niż prostej, krok banku teraz ≤ k5; inaczej TERAZ (model po LOST — LOST). Fakt: zwykle bank
 przekracza k8 częściej, niż prosta przegrywa do k8 (Twoje modele: tak u 14 z 18; próbka 600 modeli pul: bank lepszy w 1) — i po k8 gra dalej (1024, 2048 zł). W telefonie wybór ＋ Do MOJE (TERAZ) /
-＋ Do LOST (tylko po LOST) / ＋ Do BANK; Twój model — Przenieś do BANK / TERAZ (MOJE 1.38.0+). **Sugestia LOST tylko dla modelu po LOST-cie**
+＋ Do LOST (tylko po LOST) / ＋ Do BANK; Twój model — Przenieś do BANK / TERAZ (MOJE 1.38.0+).
+Przewaga banku w pp (+3 / +5) idzie w polu `gra.pp`; MOJE 1.78.0+ pokazuje przy ocenionym modelu znaczek sposobu gry (🟧 TERAZ / 🟥 LOST /
+🏦+3 / 🏦+5, ⇄ = model stoi gdzie indziej) i pasek „bez przewagi banku (+3 … pp · +5 … pp)” / „przewaga banku +… pp”. **Sugestia LOST tylko dla modelu po LOST-cie**
 (prośba użytkownika): po LOST-cie — LOST albo BANK, jeśli uzasadniony; po WIN po LOST-cie model wraca do puli — TERAZ albo BANK (też model
 SZUKAJ LOST). Sekcja „Gry po LOST” — ile gier tuż po LOST-cie i jak się skończyły. W rozmowie krótko (werdykt + 2–3 liczby); całość z `--zapisz` do `oceny.json` w repo
 z kodami (commit i push, `git pull --rebase` przed) → MOJE 1.36.0+ zakładka **OCENY** (pełna ocena przy modelu, decyzja, licznik czekających).
@@ -159,7 +161,7 @@ Przycisk **🔎 Wyszukaj najlepsze** w MOJE → OCENY (MOJE 1.52.0): MOJE wysył
   STEP ×x pod rząd → [STEP2 raz] → TRIGGER ×tn → zakład na ostatnim TRIGGER + off. Wzorzec `p → q` = dwa kolejne kody, `∪` = lub,
   `x` = dowolna cyfra. Progresja K8 trwała 8 · 8 · 16 · 32 · 64 · 128 · 256 · 512 zł, kurs 3,0, przegrany k8 = LOST („BUST” w kodzie).
   Nazwa **P{n} = pula[n − 1]**, a w puli przyciętej (pole `nr`) — model z numerem n z listy `nr` (numery się nie przesuwają; `szukaj.model()` to obsługuje); T60 ma osobne pule dla x1x i xx1. Literki na karcie MOJE: S = SZUKAJ, S+ = SZUKAJ+, L = SZUKAJ LOST, R = RAZEM.
-- **MOJE BANK +3 / +5**: bank gra pierwsze 3 (5) zakłady cyklu modelu, bez limitu (k9 1024, k10 2048 …). Karta BANK pokazuje stawkę
+- **MOJE BANK +3 / +5**: bank gra pierwsze 3 (5) zakłady cyklu modelu, z limitem (MOJE 1.69.0+): +3 do k9 (1024 zł), +5 do k10 (2048 zł); przegrany krok limitu = LOST banku, potem od k1 (`ocena.py bank_stan` liczy tak samo). Karta BANK pokazuje stawkę
   banku, nie modelu — przy grze krokiem modelu przenieść model do TERAZ.
 - **RAZEM T60**: MIX3 T1+5 (HIT = 101/201/301, STEP = 100/200/300, inne kody się nie liczą; po cyklu M = 1 gramy cykl o 5 dalej);
   TOP7 M3 = silnik 1T (`['S', '001∪010∪200', 3, '000∪101', 4]`, x1x).
