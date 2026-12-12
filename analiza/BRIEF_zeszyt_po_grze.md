@@ -157,3 +157,23 @@ po zakończonej grze oraz po 3 układy po LOST-cie na k1 z najwyższym odsetkiem
 największym iloczynem układy × razy naraz, ≥ 5×), B = `zestawy --wierszy 6` (pierwszy zestaw bez przegranej), L1–L3 = `polost1 --top 3` — **wyłączone od 06.12.2026** (prośba użytkownika: gorsze od modeli szukanych w sesji Claude; „na razie zaprzestań”); włącza je tylko flaga `--z-l`.
 T50 środek (x1x), T60 xx1. Wynik w `progresje.json` (wpisy `auto: 1`; poprzednie automatyczne i rozegrane do końca znikają) → ZESZYT.
 Sprawdzanie wstecz: `--kody-do t50:N,t60:N` (jak gdyby kody kończyły się na Nr N).
+
+### Uwagi użytkownika do L1–L3 (06.12.2026) — do zrobienia w automacie i w ZESZYCIE
+
+1. **L1 z pierwszego przebiegu automatu to słaby model.** T60 xx1, str. 445, układ 4·15·18 (limit k9), Nr 13 324 · 13 335 · 13 338.
+   W historii 98 gier: **wygrane na k1–k3 55/98 = 56%**, a losowo (xx1 w 28,5% kodów: 1 − 0,715³) **≈ 63,4%**; **LOST 9/98 = 9,2%**,
+   losowo (0,715⁹) **≈ 4,9%**. Czyli gorzej niż przypadek na obu miarach (k1–k3 ok. 1,5 odchylenia poniżej losowego).
+   Wszedł do ZESZYTU tylko dlatego, że był **jedynym** układem po LOST-cie na k1 z ≥ 60 grami („najlepsze z 1 układów”); na T50 nie było żadnego.
+2. **Zasada dla automatu: nie dodawać L „bo nic innego nie było pod ręką”.** Szukać lepszych układów; L1–L3 tylko wtedy, gdy układ
+   w historii jest **lepszy niż losowo**. Gdy żaden nie przechodzi progu — **nie dodawać nic** (w opisie commita / logu: „L: brak — żaden
+   układ nie przeszedł progu”). Interesuje nas trafialność wyraźnie wyższa niż losowa historyczna:
+   - **wygrane na k1–k3 ≥ 70% gier** (losowo: T60 xx1 ≈ 63,4%, T50 x1x ≈ 63,9%; liczyć z bieżącego udziału celu w kodach p: 1 − (1 − p)³);
+   - **LOST po limicie k9 nie częściej niż losowo**: ≤ (1 − p)⁹ ≈ 4,7–4,9% gier;
+   - co najmniej 80 gier (T60: 60), jak teraz, i **k1–k3 powyżej losowego w obu połowach historii** (nie jeden dobry okres).
+   70% to ok. +6 pkt nad losowym, ok. 1,4 odchylenia przy 100 grach: dalej nie dowód (kody bez pamięci, wybór najlepszych z wielu),
+   ale odsiewa układy gorsze od przypadku. Przy L w opisie wpisu zawsze: wynik układu i wartość losowa obok, żeby od razu było widać różnicę.
+3. **Modele L pokazywać też na dole ZESZYTU, w sekcji „Modele LOST”** — T50 w ZESZYCIE T50, T60 w ZESZYCIE T60 — a nie tylko jako znaczki
+   na karcie. Mają się dać podejrzeć jak własne modele LOST użytkownika (stan, krok, statystyki, „pokaż na kartach”). Propozycja:
+   `progresje_auto.js` dopisuje do wpisu L pole `model` (`w`, `limit`, `cel`, `czekaj`), a ZESZYT (repo `zeszyt`, `index.html` / `t60.html`)
+   czyta je z `progresje.json` i pokazuje w sekcji Modele LOST jako osobne pozycje oznaczone 📐 „od Claude (auto)”, bez ruszania własnych
+   modeli użytkownika (`zeszyt_v1_modele…`); znikają razem z wpisem w `progresje.json`.
