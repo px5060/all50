@@ -5,8 +5,8 @@ Z50, Z60 = ZESZYT) najlepsze 3 modele, które:
   3. po kroku, na którym skończył się ich ostatni cykl (W1–W8 albo LOST), następny cykl ZAWSZE zamykał się do k5
      (min. 8 przypadków po W1–W4, 5 po W5–W8 / LOST); gdy takich za mało — łagodniej: ≥ 85% (mówi o tym),
   4. ułożone wg wygranych na k1–k3 w całej historii,
-  5. bez podwójnej stawki: SZUKAJ — nakładanie z MOJE i między sobą < 30%; ZESZYT — bez wspólnego wiersza z Twoimi modelami ZESZYTU
-     i między sobą (ten sam cel), bez kolizji z MOJE (ocena.py).
+  5. nakładanie z modelami użytkownika (MOJE, ZESZYT) NIE ma znaczenia (prośba użytkownika, 12.2026 — sam wybiera w OCENY);
+     tylko między sobą różne gry: SZUKAJ nakładanie < 30%, ZESZYT bez wspólnego wiersza (ten sam cel).
 --zapisz: ocena.py dla wybranych + pole „fiolet” (opis wyboru) → oceny.json; MOJE (OCENY, kafelki, tabelka MOJE MODELE) i ZESZYT pokazują je
 na fioletowo. Potem commit i push w repo kody (SESJA_OCEN.md → Wysyłka).
 Uczciwie (do odpowiedzi): następny cykl zamyka się do k5 tak samo często po każdym kroku (SZUKAJ ok. 87%, ZESZYT ok. 81%) — „zawsze do k5”
@@ -46,14 +46,12 @@ def szukaj_grupa(t, st, a):
                 if res[0] != 'PEND' or res[3] + 1 not in a.K: continue   # zakład ustawiony na kroku z --kroki (domyślnie k1–k3)
                 x = c[-1]; nx = [c[i] for i in range(1, len(c)) if c[i - 1] == x]
                 K.append(dict(app=app, cel=cel, nr=nr, m=m, n=len(c), krok=res[3] + 1, lost=c.count(9), k13=sum(v <= 3 for v in c), X=x, nn=len(nx), h5=sum(v <= 5 for v in nx), zak=res[2] + 1))
-    moje = [(f'{a_}{t[1:]} {i}', c_, {e[0] for e in O.zaklady(m_, X, t, c_)[0]}) for a_, c_, i, m_ in O.moje_modele(st, t)]
     wyb = []
     for prog, opis in ((1.0, 'zawsze do k5'), (0.85, 'łagodniej: ≥ 85% do k5')):
         for k in sorted([k for k in K if k['nn'] >= mn(k['X']) and k['h5'] >= prog * k['nn']], key=lambda k: (-k['k13'] / k['n'], -k['nn'])):
             if len(wyb) >= a.top: break
             if any(w['app'] == k['app'] and w['nr'] == k['nr'] and w['cel'] == k['cel'] for w in wyb): continue
             A = {e[0] for e in O.zaklady(k['m'], X, t, k['cel'])[0]}
-            if any(c_ == k['cel'] and A and len(A & B) / len(A) >= 0.3 for _, c_, B in moje): continue
             if any(w['cel'] == k['cel'] and A and len(A & w['A']) / len(A) >= 0.3 for w in wyb): continue
             k['A'] = A; k['opis'] = opis; wyb.append(k)
     return X, baza, len(K), wyb
@@ -62,7 +60,6 @@ def szukaj_grupa(t, st, a):
 def zeszyt_grupa(t, st, a):
     out = subprocess.run(['node', os.path.join(TU, 'fioletowe_zeszyt.js'), t, a.stan, '', ','.join(map(str, a.K))], capture_output=True, text=True)
     d = json.loads(out.stdout.strip().splitlines()[-1]); baza = {int(k): v for k, v in d['baza'].items()}
-    twoje = [m for m in O.jl(st.get('storage', {}).get('zeszyt_v1_modele' + ('60' if t == 't60' else ''), '[]'), []) if isinstance(m, dict) and isinstance(m.get('w'), list)]
     cel = lambda df: (df.get('cel') or ['x1x'])[0]
     wyb = []
     for prog, opis in ((1.0, 'zawsze do k5'), (0.85, 'łagodniej: ≥ 85% do k5')):
@@ -70,7 +67,6 @@ def zeszyt_grupa(t, st, a):
             if len(wyb) >= a.top: break
             w = set(k['def']['w'])
             if any(x['nazwa'] == k['nazwa'] for x in wyb): continue
-            if any(w & set(m['w']) and (t == 't50' or (m.get('cel') or ['?'])[0] == cel(k['def'])) for m in twoje): continue
             if any(w & set(x['def']['w']) and cel(x['def']) == cel(k['def']) for x in wyb): continue
             k['opis'] = opis; wyb.append(k)
     return d['n'], baza, len(d['kand']), wyb

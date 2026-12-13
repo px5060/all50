@@ -117,7 +117,7 @@ z werdyktem GRAĆ (najwyżej 2 na grupę): `ocena.py … --zapisz` (model, któr
 ## 🟣 Modele fioletowe (prośba użytkownika, 12.2026)
 
 Hasło użytkownika **„modele fioletowe”** = wyszukiwanie z `analiza/narzedzia/fioletowe.py` — zasady i odpowiedź: `SESJA_OCEN.md` → 🟣 MODELE FIOLETOWE
-(k1–k3 już wyznaczony, ≥ 100 cykli, po kroku ostatniego cyklu następny zawsze do k5, najwyższe k1–k3, bez podwójnej stawki; `--zapisz` = ocena z polem `fiolet` → fioletowo w MOJE i ZESZYCIE).
+(k1–k3 już wyznaczony, ≥ 100 cykli, po kroku ostatniego cyklu następny zawsze do k5, najwyższe k1–k3, nakładanie z modelami użytkownika bez znaczenia; `--zapisz` = ocena z polem `fiolet` → fioletowo w MOJE i ZESZYCIE).
 
 ## 🔎 Wyszukaj najlepsze — tylko na prośbę z MOJE (prośba użytkownika, 19.11)
 

@@ -59,8 +59,8 @@ Na grupę **3 najlepsze** modele, które:
 3. **po kroku, na którym skończył się ich ostatni cykl** (W1–W8 albo LOST), następny cykl **zawsze zamykał się do k5**
    (min. 8 przypadków po W1–W4, 5 po W5–W8 / LOST); gdy takich mniej niż 3 — dobiera łagodniej (≥ 85%) i mówi o tym;
 4. ułożone wg **wygranych na k1–k3 w całej historii**;
-5. **bez podwójnej stawki**: SZUKAJ — nakładanie z MOJE i między sobą < 30%; ZESZYT — bez wspólnego wiersza z modelami ZESZYTU z telefonu
-   i między sobą (ten sam cel).
+5. **nakładanie z modelami użytkownika (MOJE, ZESZYT) nie ma znaczenia** — użytkownik sam wybiera w OCENY (np. 2 z 3); tylko między sobą
+   różne gry (SZUKAJ nakładanie < 30%, ZESZYT bez wspólnego wiersza przy tym samym celu).
 
 `--zapisz` = `ocena.py` dla wybranych + pole **`fiolet`** (opis wyboru) w `oceny.json` → w telefonie **na fioletowo**: MOJE → OCENY (ramka, 🟣),
 po dodaniu kafelki w MOJE i tabelka MOJE MODELE (ramka, tło, fioletowy numer), ZESZYT (lista modeli: ramka, tło, 🟣), karty ZESZYTU w ZAKŁADACH.
