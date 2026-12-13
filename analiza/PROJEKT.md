@@ -114,6 +114,11 @@ z werdyktem GRAĆ (najwyżej 2 na grupę): `ocena.py … --zapisz` (model, któr
 `oceny.json` do `../px5060/kody` (`git pull --rebase` przed — MOJE pisze tam `stan.json`). Telefon: zakładka OCENY + pasek na TERAZ —
 **＋ Dodaj do MOJE** albo **Usuń analizę**. Wysyłać, gdy użytkownik prosi o propozycje albo się zgodzi; zakładów się tak nie ustawia.
 
+## 🟣 Modele fioletowe (prośba użytkownika, 12.2026)
+
+Hasło użytkownika **„modele fioletowe”** = wyszukiwanie z `analiza/narzedzia/fioletowe.py` — zasady i odpowiedź: `SESJA_OCEN.md` → 🟣 MODELE FIOLETOWE
+(k1 już wyznaczony, ≥ 100 cykli, po kroku ostatniego cyklu następny zawsze do k5, najwyższe k1–k3, bez podwójnej stawki; `--zapisz` = ocena z polem `fiolet` → fioletowo w MOJE i ZESZYCIE).
+
 ## 🔎 Wyszukaj najlepsze — tylko na prośbę z MOJE (prośba użytkownika, 19.11)
 
 Użytkownik chce na swoją prośbę (nic nie liczy się samo) dostać z całych pul modele, które **grają teraz** i w historii najczęściej
