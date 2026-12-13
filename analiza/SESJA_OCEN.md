@@ -31,6 +31,7 @@ Narzędzia z katalogu repo all50: `python3 analiza/narzedzia/<plik>` (w tabeli s
 | „Wyszukaj modele T60 / T50, które grają na następnym wierszu, krok k4” | `teraz.py t60 --kroki 4` (`--za 3` = jeden z 3 najbliższych wierszy, `--cel xx1`) → kandydaci → `ocena.py` dla 4–8 → do telefonu **najwyżej 2 z GRAĆ** → wysyłka. |
 | „Daj modele do gry teraz” (bez kroku) | `teraz.py t50 --kroki 1-5` i `teraz.py t60 --kroki 1-5` → jak wyżej, osobno T50 i T60. |
 | „Zaproponuj modele” (też czekające na start) | `propozycje.py --stan ../px5060/kody/stan.json --kroki 2-5` (SZUKAJ + ZESZYT) → ocena → najwyżej 2 GRAĆ na grupę (MOJE T50, MOJE T60, ZESZYT T50, ZESZYT T60). |
+| **„Modele fioletowe”** (🟣) | `fioletowe.py` (wszystkie 4 grupy; albo `fioletowe.py S60 Z60`) → pokaż wybór → `fioletowe.py … --zapisz` → wysyłka. Zasady niżej (🟣 MODELE FIOLETOWE). |
 | „Wyszukaj w ZESZYCIE” | `node analiza/narzedzia/zeszyt_skan.js ../px5060/kody/stan.json ../px5060/kody/stan.json 6 20 0 3` (GRA teraz / CZEKA) → `ocena.py zeszyt …` → najwyżej 2 GRAĆ. |
 | „Co z ocenami?”, „czy zdecydowałem?” | `ocena.py lista` (stan każdej oceny: decyzja z telefonu albo samo — „nie ma go już” / „dodany poza OCENAMI”). |
 | Szczegóły jednego modelu (plan kroków, Nr) | `model.py "<model>" --stan ../px5060/kody/stan.json` (np. `"S+ 2496 t60 x1x"`, `"Z50 XX+ 1·2·14 +bok k10"` — format jak w PROJEKT.md). |
@@ -46,6 +47,27 @@ Wybór kandydatów do telefonu (z `teraz.py` / `propozycje.py`):
 **🔎 Wyszukaj najlepsze**: w `oceny.json` są też oceny z polem `auto: "najlepsze"` („🔎 Najlepsze k1–k3 / k4–k6”) — liczy je zadanie GitHuba
 w repo `kody`, gdy użytkownik naciśnie przycisk w MOJE → OCENY (PROJEKT.md → Wyszukaj najlepsze). Sesja ich nie rusza; `ocena.py lista` oznacza je 🔎.
 Prośba w rozmowie „wyszukaj najlepsze” = `python3 analiza/narzedzia/najlepsze.py --zapisz` + wysyłka (niżej).
+
+## 🟣 MODELE FIOLETOWE (prośba użytkownika, 12.2026)
+
+Gdy użytkownik pisze **„modele fioletowe”** (też „poszukaj fioletowych”, „fioletowe na T50 / zeszyt T60”) — to jest to wyszukiwanie:
+`python3 analiza/narzedzia/fioletowe.py [S50 S60 Z50 Z60] [--kroki 1-3] [--top 3] [--zapisz]` (S = pule SZUKAJ / S+ / LOST, Z = ZESZYT; bez grup — wszystkie 4).
+Na grupę **3 najlepsze** modele, które:
+1. są **teraz na k1, k2 albo k3 i ten krok jest już wyznaczony** (SZUKAJ: zakład ustawiony; ZESZYT: gra otwarta, Nr kroku znany) — `--kroki 1-3`
+   (domyślnie; `--kroki 1` = tylko k1);
+2. mają **≥ 100 cykli / gier**;
+3. **po kroku, na którym skończył się ich ostatni cykl** (W1–W8 albo LOST), następny cykl **zawsze zamykał się do k5**
+   (min. 8 przypadków po W1–W4, 5 po W5–W8 / LOST); gdy takich mniej niż 3 — dobiera łagodniej (≥ 85%) i mówi o tym;
+4. ułożone wg **wygranych na k1–k3 w całej historii**;
+5. **nakładanie z modelami użytkownika (MOJE, ZESZYT) nie ma znaczenia** — użytkownik sam wybiera w OCENY (np. 2 z 3); tylko między sobą
+   różne gry (SZUKAJ nakładanie < 30%, ZESZYT bez wspólnego wiersza przy tym samym celu).
+
+`--zapisz` = `ocena.py` dla wybranych + pole **`fiolet`** (opis wyboru) w `oceny.json` → w telefonie **na fioletowo**: MOJE → OCENY (ramka, 🟣),
+po dodaniu kafelki w MOJE i tabelka MOJE MODELE (ramka, tło, fioletowy numer), ZESZYT (lista modeli: ramka, tło, 🟣), karty ZESZYTU w ZAKŁADACH.
+Stare modele fioletowe, które już zagrały (krok minął), można zdjąć: usuń pole `fiolet` z ich ocen w `oceny.json` (albo całe oceny — na prośbę).
+W odpowiedzi tabelka na grupę: model · krok i Nr · k1–k3 · ostatni cykl → do k5 · LOST · werdykt; na końcu jedno zdanie uczciwie:
+następny cykl zamyka się do k5 tak samo często po każdym kroku (SZUKAJ ok. 87%, ZESZYT ok. 81% — narzędzie to wypisuje), więc „zawsze do k5”
+to szczęśliwa historia modelu, nie reguła; realnie w 3 krokach ok. 64%.
 
 ## Wysyłka do telefonu
 
