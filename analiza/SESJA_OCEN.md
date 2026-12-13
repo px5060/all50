@@ -51,9 +51,10 @@ Prośba w rozmowie „wyszukaj najlepsze” = `python3 analiza/narzedzia/najleps
 ## 🟣 MODELE FIOLETOWE (prośba użytkownika, 12.2026)
 
 Gdy użytkownik pisze **„modele fioletowe”** (też „poszukaj fioletowych”, „fioletowe na T50 / zeszyt T60”) — to jest to wyszukiwanie:
-`python3 analiza/narzedzia/fioletowe.py [S50 S60 Z50 Z60] [--top 3] [--zapisz]` (S = pule SZUKAJ / S+ / LOST, Z = ZESZYT; bez grup — wszystkie 4).
+`python3 analiza/narzedzia/fioletowe.py [S50 S60 Z50 Z60] [--kroki 1-3] [--top 3] [--zapisz]` (S = pule SZUKAJ / S+ / LOST, Z = ZESZYT; bez grup — wszystkie 4).
 Na grupę **3 najlepsze** modele, które:
-1. są **teraz na k1 i k1 jest już wyznaczony** (SZUKAJ: zakład na k1 ustawiony; ZESZYT: gra otwarta, Nr k1 znany);
+1. są **teraz na k1, k2 albo k3 i ten krok jest już wyznaczony** (SZUKAJ: zakład ustawiony; ZESZYT: gra otwarta, Nr kroku znany) — `--kroki 1-3`
+   (domyślnie; `--kroki 1` = tylko k1);
 2. mają **≥ 100 cykli / gier**;
 3. **po kroku, na którym skończył się ich ostatni cykl** (W1–W8 albo LOST), następny cykl **zawsze zamykał się do k5**
    (min. 8 przypadków po W1–W4, 5 po W5–W8 / LOST); gdy takich mniej niż 3 — dobiera łagodniej (≥ 85%) i mówi o tym;
@@ -63,8 +64,8 @@ Na grupę **3 najlepsze** modele, które:
 
 `--zapisz` = `ocena.py` dla wybranych + pole **`fiolet`** (opis wyboru) w `oceny.json` → w telefonie **na fioletowo**: MOJE → OCENY (ramka, 🟣),
 po dodaniu kafelki w MOJE i tabelka MOJE MODELE (ramka, tło, fioletowy numer), ZESZYT (lista modeli: ramka, tło, 🟣), karty ZESZYTU w ZAKŁADACH.
-Stare modele fioletowe, które już zagrały (k1 minął), można zdjąć: usuń pole `fiolet` z ich ocen w `oceny.json` (albo całe oceny — na prośbę).
-W odpowiedzi tabelka na grupę: model · k1 Nr · k1–k3 · ostatni cykl → do k5 · LOST · werdykt; na końcu jedno zdanie uczciwie:
+Stare modele fioletowe, które już zagrały (krok minął), można zdjąć: usuń pole `fiolet` z ich ocen w `oceny.json` (albo całe oceny — na prośbę).
+W odpowiedzi tabelka na grupę: model · krok i Nr · k1–k3 · ostatni cykl → do k5 · LOST · werdykt; na końcu jedno zdanie uczciwie:
 następny cykl zamyka się do k5 tak samo często po każdym kroku (SZUKAJ ok. 87%, ZESZYT ok. 81% — narzędzie to wypisuje), więc „zawsze do k5”
 to szczęśliwa historia modelu, nie reguła; realnie w 3 krokach ok. 64%.
 

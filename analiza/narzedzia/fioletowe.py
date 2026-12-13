@@ -1,6 +1,6 @@
 """🟣 MODELE FIOLETOWE (prośba użytkownika, 12.2026): „modele fioletowe” = to wyszukiwanie. Na grupę (S50, S60 = pule SZUKAJ / S+ / LOST;
 Z50, Z60 = ZESZYT) najlepsze 3 modele, które:
-  1. są teraz na k1 i k1 jest już wyznaczony (SZUKAJ: „zakład ustawiony”; ZESZYT: gra otwarta, Nr k1 znany),
+  1. są teraz na k1–k3 (--kroki, domyślnie 1-3) i ten krok jest już wyznaczony (SZUKAJ: „zakład ustawiony”; ZESZYT: gra otwarta, Nr kroku znany),
   2. mają ≥ 100 cykli / gier,
   3. po kroku, na którym skończył się ich ostatni cykl (W1–W8 albo LOST), następny cykl ZAWSZE zamykał się do k5
      (min. 8 przypadków po W1–W4, 5 po W5–W8 / LOST); gdy takich za mało — łagodniej: ≥ 85% (mówi o tym),
@@ -11,7 +11,7 @@ Z50, Z60 = ZESZYT) najlepsze 3 modele, które:
 na fioletowo. Potem commit i push w repo kody (SESJA_OCEN.md → Wysyłka).
 Uczciwie (do odpowiedzi): następny cykl zamyka się do k5 tak samo często po każdym kroku (SZUKAJ ok. 87%, ZESZYT ok. 81%) — „zawsze do k5”
 to szczęśliwa historia modelu, nie reguła; realnie w 3 krokach ok. 64%.
-Użycie: python3 fioletowe.py [S50 S60 Z50 Z60] [--stan ../px5060/kody/stan.json] [--top 3] [--zapisz]"""
+Użycie: python3 fioletowe.py [S50 S60 Z50 Z60] [--stan ../px5060/kody/stan.json] [--kroki 1-3] [--top 3] [--zapisz]"""
 import argparse, json, os, subprocess, sys
 from argparse import Namespace
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -43,9 +43,9 @@ def szukaj_grupa(t, st, a):
                 seen.add(key); c, res = cykle(m, X, t, cel)
                 if len(c) < 100: continue
                 for i in range(1, len(c)): b = baza.setdefault(c[i - 1], [0, 0]); b[0] += c[i] <= 5; b[1] += 1
-                if res[0] != 'PEND' or res[3] != 0: continue   # zakład ustawiony na k1
+                if res[0] != 'PEND' or res[3] + 1 not in a.K: continue   # zakład ustawiony na kroku z --kroki (domyślnie k1–k3)
                 x = c[-1]; nx = [c[i] for i in range(1, len(c)) if c[i - 1] == x]
-                K.append(dict(app=app, cel=cel, nr=nr, m=m, n=len(c), lost=c.count(9), k13=sum(v <= 3 for v in c), X=x, nn=len(nx), h5=sum(v <= 5 for v in nx), zak=res[2] + 1))
+                K.append(dict(app=app, cel=cel, nr=nr, m=m, n=len(c), krok=res[3] + 1, lost=c.count(9), k13=sum(v <= 3 for v in c), X=x, nn=len(nx), h5=sum(v <= 5 for v in nx), zak=res[2] + 1))
     moje = [(f'{a_}{t[1:]} {i}', c_, {e[0] for e in O.zaklady(m_, X, t, c_)[0]}) for a_, c_, i, m_ in O.moje_modele(st, t)]
     wyb = []
     for prog, opis in ((1.0, 'zawsze do k5'), (0.85, 'łagodniej: ≥ 85% do k5')):
@@ -60,7 +60,7 @@ def szukaj_grupa(t, st, a):
 
 
 def zeszyt_grupa(t, st, a):
-    out = subprocess.run(['node', os.path.join(TU, 'fioletowe_zeszyt.js'), t, a.stan], capture_output=True, text=True)
+    out = subprocess.run(['node', os.path.join(TU, 'fioletowe_zeszyt.js'), t, a.stan, '', ','.join(map(str, a.K))], capture_output=True, text=True)
     d = json.loads(out.stdout.strip().splitlines()[-1]); baza = {int(k): v for k, v in d['baza'].items()}
     twoje = [m for m in O.jl(st.get('storage', {}).get('zeszyt_v1_modele' + ('60' if t == 't60' else ''), '[]'), []) if isinstance(m, dict) and isinstance(m.get('w'), list)]
     cel = lambda df: (df.get('cel') or ['x1x'])[0]
@@ -79,17 +79,17 @@ def zeszyt_grupa(t, st, a):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('grupy', nargs='*', default=['S50', 'S60', 'Z50', 'Z60']); ap.add_argument('--stan', default=os.path.join(S.katalog(), 'kody', 'stan.json'))
-    ap.add_argument('--top', type=int, default=3); ap.add_argument('--zapisz', action='store_true')
-    a = ap.parse_args(); st = json.load(open(a.stan)); Kal = O.kalibracja(); W = []
+    ap.add_argument('--top', type=int, default=3); ap.add_argument('--kroki', default='1-3'); ap.add_argument('--zapisz', action='store_true')
+    a = ap.parse_args(); x, _, y = a.kroki.partition('-'); a.K = set(range(int(x), int(y or x) + 1)); st = json.load(open(a.stan)); Kal = O.kalibracja(); W = []
     for g in a.grupy:
         t = 't' + g[1:]; zesz = g[0] == 'Z'
         n, baza, ile, wyb = (zeszyt_grupa if zesz else szukaj_grupa)(t, st, a)
         n = n if zesz else len(n)
         tot = [sum(v[0] for v in baza.values()), sum(v[1] for v in baza.values())]
-        print(f"\n🟣 {'ZESZYT' if zesz else 'SZUKAJ'} {t.upper()} (kody do Nr {n}) · k1 wyznaczony, ≥ 100 cykli: {ile} · następny cykl do k5 po dowolnym kroku: {100 * tot[0] / max(tot[1], 1):.1f}%")
+        print(f"\n🟣 {'ZESZYT' if zesz else 'SZUKAJ'} {t.upper()} (kody do Nr {n}) · wyznaczony k{min(a.K)}–k{max(a.K)}, ≥ 100 cykli: {ile} · następny cykl do k5 po dowolnym kroku: {100 * tot[0] / max(tot[1], 1):.1f}%")
         for k in wyb:
             nm = k['nazwa'] if zesz else f"{k['app']}{t[1:]} {k['cel']} P{k['nr']}"
-            print(f"   {nm} · k1 Nr {k['nr'] if zesz else k['zak']} · k1–k3 {k['k13']}/{k['n']} ({100 * k['k13'] / k['n']:.0f}%) · ostatni {lab(k['X'])} → do k5 {k['h5']}/{k['nn']} · LOST {k['lost']} · {k['opis']}")
+            print(f"   {nm} · k{k['krok']} Nr {k['nr'] if zesz else k['zak']} · k1–k3 {k['k13']}/{k['n']} ({100 * k['k13'] / k['n']:.0f}%) · ostatni {lab(k['X'])} → do k5 {k['h5']}/{k['nn']} · LOST {k['lost']} · {k['opis']}")
             if not a.zapisz: continue
             if zesz:
                 df = k['def']; na = Namespace(app='zeszyt', tabela=t, cel_lub_wiersze=','.join(map(str, df['w'])), nr=None, stan=a.stan, kody=os.path.dirname(a.stan),
@@ -99,7 +99,7 @@ def main():
                 na = Namespace(app=k['app'], tabela=t, cel_lub_wiersze=k['cel'], nr=str(k['nr']), stan=a.stan, kody=os.path.dirname(a.stan), limit=None, poz=1, czekaj=1,
                                bok=False, cel=None, zapisz=False, rodzaj='propozycja', dni=14, werdykt=None, powod=None, m=None)
             w = O.ocen(na, st, Kal, cicho=True)
-            w['fiolet'] = f"🟣 model fioletowy: k1 już wyznaczony · ostatni cykl {lab(k['X'])} → następny do k5 {k['h5']}/{k['nn']} · k1–k3 {100 * k['k13'] / k['n']:.0f}%"
+            w['fiolet'] = f"🟣 model fioletowy: k{k['krok']} już wyznaczony · ostatni cykl {lab(k['X'])} → następny do k5 {k['h5']}/{k['nn']} · k1–k3 {100 * k['k13'] / k['n']:.0f}%"
             print(f"      → {w['werdykt']}"); W.append(w)
         if len(wyb) < a.top: print(f'   (tylko {len(wyb)} spełnia kryteria)')
     if W:
