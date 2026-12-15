@@ -52,10 +52,10 @@ Prośba w rozmowie „wyszukaj najlepsze” = `python3 analiza/narzedzia/najleps
 ## 🔴 MODELE CZERWONE (prośba użytkownika, 12.2026)
 
 Gdy użytkownik pisze **„modele czerwone”** (też „poszukaj czerwonych”, „czerwone na T60”) — to jest to wyszukiwanie:
-`python3 analiza/narzedzia/czerwone.py [S50 S60] [--kroki 1-5] [--do-kroku 5] [--top 3] [--cel x1x|xx1] [--zapisz]` (S = pule SZUKAJ / S+ / LOST).
+`python3 analiza/narzedzia/czerwone.py [S50 S60] [--kroki 1-3] [--do-kroku 5] [--max-lost 2] [--top 3] [--cel x1x|xx1] [--zapisz]` (S = pule SZUKAJ / S+ / LOST).
 Na grupę **3 najlepsze** modele, które:
 1. spełniają **kryteria appki** (min. cykli, LOST wg przedziałów; LOST — też min. LOST-ów) i mają **najwyżej 2 LOST-y** w całej historii (`--max-lost 2`);
-2. są **teraz po LOST-cie** (ostatni zamknięty cykl = LOST, od niego bez WIN) i stoją na **k1–k5** (`--kroki 1-5`, domyślnie);
+2. są **teraz po LOST-cie** (ostatni zamknięty cykl = LOST, od niego bez WIN) i stoją na **k1–k3** (`--kroki 1-3`, domyślnie — jak fioletowe);
    **„czerwone na pierwszym kroku”** = tylko k1 (`--kroki 1`);
 3. mają **≥ 20 przypadków** od obecnego kroku;
 4. ułożone wg **wygranej od obecnego kroku do k5** w całej historii (na k1 = „k1–k5”), potem k1–k5 całego modelu;
@@ -64,7 +64,7 @@ Na grupę **3 najlepsze** modele, które:
 
 **Różnica z 🟣 fioletowymi**: fioletowe — dowolny ostatni cykl (np. W7) i warunek, że po takim kroku następny cykl **zawsze** zamykał się do k5,
 wybór wg k1–k3; czerwone — **tylko po LOST-cie** i tylko wygrana do k5 (przy 1–2 LOST-ach nie ma sensu liczyć, co było po LOST-cie).
-**„… na pierwszym kroku”** (fioletowe i czerwone) = `--kroki 1`; bez tego — wszystkie kroki z zasad (fioletowe k1–k3, czerwone k1–k5).
+**„… na pierwszym kroku”** (fioletowe i czerwone) = `--kroki 1`; bez tego — k1–k3 (fioletowe i czerwone).
 
 `--zapisz` = `ocena.py` dla wybranych + pole **`czerwony`** (opis wyboru) w `oceny.json` → w telefonie **na czerwono**: MOJE → OCENY (linijka i karta:
 ramka, tło, 🔴, opis). Sugestia gry zwykle 🟥 LOST (po LOST-cie). Ocenę już dodaną można oznaczyć bez ponownej oceny — dopisać pole `czerwony`.
