@@ -117,7 +117,7 @@ z werdyktem GRAĆ (najwyżej 2 na grupę): `ocena.py … --zapisz` (model, któr
 ## 🔴 Modele czerwone (prośba użytkownika, 12.2026)
 
 Hasło użytkownika **„modele czerwone”** = wyszukiwanie z `analiza/narzedzia/czerwone.py` — zasady i odpowiedź: `SESJA_OCEN.md` → 🔴 MODELE CZERWONE
-(modele pul SZUKAJ / S+ / LOST po LOST-cie na k1–k5, najwyższa wygrana od obecnego kroku do k5; T50 x1x, T60 xx1; `--zapisz` = ocena z polem `czerwony`
+(modele pul SZUKAJ / S+ / LOST po LOST-cie na k1–k5 — „na pierwszym kroku” = tylko k1, najwyżej 2 LOST-y w historii, najwyższa wygrana od obecnego kroku do k5; T50 x1x, T60 xx1; `--zapisz` = ocena z polem `czerwony`
 → na czerwono w MOJE → OCENY, MOJE 1.82.0+).
 
 ## 🟣 Modele fioletowe (prośba użytkownika, 12.2026)
