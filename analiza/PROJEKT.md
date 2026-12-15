@@ -236,6 +236,7 @@ analiza/narzedzia/propozycje.py  propozycje z całych pul SZUKAJ (numba) + ZESZY
 analiza/narzedzia/teraz.py       modele z pul z zakładem na najbliższym wierszu (--kroki, --za), duplikaty „≈” i ten sam Nr co MOJE
 analiza/narzedzia/opiekun.py     przegląd dla Opiekuna: zakłady na najbliższe wiersze po Nr meczu (MOJE, BANK, ZESZYT), warunkowe, duże kroki, LOST w toku, oceny, pule
 analiza/narzedzia/najlepsze.py   🔎 Wyszukaj najlepsze (przycisk w MOJE → zadanie GitHuba w repo kody): k1–k3 do k3, k4–k6 do k6 → ocena → OCENY
+analiza/narzedzia/czerwone.py    🔴 modele czerwone: po LOST-cie na k1–k5, najwyższa wygrana do k5 (S50 x1x, S60 xx1), --zapisz z polem czerwony
 analiza/narzedzia/zeszyt_po_grze.js  ZESZYT T50 „pierwsza połówka po grze”: ranking / teraz / polost / polost1 / razem / zestawy / progresja, --json (BRIEF_zeszyt_po_grze.md)
 (progresje_auto.js i akcja „Progresje ZESZYTU (auto)” — USUNIĘTE 07.12.2026 na prośbę użytkownika: automatyczne progresje po końcu
  strony są gorsze od modeli szukanych w sesji Claude; progresje do ZESZYTU tylko z sesji, na prośbę — zeszyt_po_grze.js → progresje.json)
