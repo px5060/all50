@@ -33,6 +33,7 @@ Narzędzia z katalogu repo all50: `python3 analiza/narzedzia/<plik>` (w tabeli s
 | „Zaproponuj modele” (też czekające na start) | `propozycje.py --stan ../px5060/kody/stan.json --kroki 2-5` (SZUKAJ + ZESZYT) → ocena → najwyżej 2 GRAĆ na grupę (MOJE T50, MOJE T60, ZESZYT T50, ZESZYT T60). |
 | **„Modele fioletowe”** (🟣) | `fioletowe.py` (wszystkie 4 grupy; albo `fioletowe.py S60 Z60`) → pokaż wybór → `fioletowe.py … --zapisz` → wysyłka. Zasady niżej (🟣 MODELE FIOLETOWE). |
 | **„Modele czerwone”** (🔴) | `czerwone.py` (S50 i S60; albo `czerwone.py S60`) → pokaż wybór → `czerwone.py … --zapisz` → wysyłka. Zasady niżej (🔴 MODELE CZERWONE). |
+| „Usuń czerwone / fioletowe, które wygrały” | `po_win.py` (lista: co do usunięcia, co zostaje) → `po_win.py --zapisz` → commit i push `stan.json` w `kody` (`git pull --rebase` przed). Usuwa z MOJE / ZESZYTU modele 🟣 / 🔴, których pierwsza gra po ocenie i po dodaniu do telefonu skończyła się WIN; w MOJE 📅 TYDZIEŃ → 🗑 USUNIĘTE są podświetlone (wpis dziennika z polem `cl`). Tylko na prośbę użytkownika. |
 | „Wyszukaj w ZESZYCIE” | `node analiza/narzedzia/zeszyt_skan.js ../px5060/kody/stan.json ../px5060/kody/stan.json 6 20 0 3` (GRA teraz / CZEKA) → `ocena.py zeszyt …` → najwyżej 2 GRAĆ. |
 | „Co z ocenami?”, „czy zdecydowałem?” | `ocena.py lista` (stan każdej oceny: decyzja z telefonu albo samo — „nie ma go już” / „dodany poza OCENAMI”). |
 | Szczegóły jednego modelu (plan kroków, Nr) | `model.py "<model>" --stan ../px5060/kody/stan.json` (np. `"S+ 2496 t60 x1x"`, `"Z50 XX+ 1·2·14 +bok k10"` — format jak w PROJEKT.md). |
